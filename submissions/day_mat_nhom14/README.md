@@ -39,56 +39,19 @@ Hình ảnh minh hoạ nằm trong `results/figures/`
 
 ```text
 day_mat_nhom14/
-├── main.py                           # Pipeline điều khiển toàn bộ quá trình (Train/Evaluate) 
-├── configs/                          # Chứa các file cấu hình YAML
-├── data/                             # Chứa file link tải dữ liệu BRSET
-├── docs/                             # Tài liệu dự án
-├── notebooks/                        # Script huấn luyện (01_eda.py, 02_preprocessing.py, 03_1_train_resnet18.py, v.v.)
-├── results/
-│   ├── figures/                      # Chứa ảnh kết quả (Confusion Matrix, Grad-CAM)
-│   ├── metrics/                      # Chứa file báo cáo kết quả (classification_report, fp_fn_analysis)
-│   └── models/                       # Lưu trọng số mô hình (.pth)
-├── src/
-│   ├── __init__.py
-│   ├── data/                         
-│   │   ├── __init__.py
-│   │   ├── dataset.py                # Xử lý dữ liệu
-│   │   └── splitters.py              # Chia tập Patient-level, kiểm tra rò rỉ
-│   ├── preprocessing/                
-│   │   ├── __init__.py
-│   │   ├── batch_process.py
-│   │   ├── circular_mask.py          # Tạo mặt nạ tròn (Hướng phát triển)
-│   │   ├── enhancement.py            # CLAHE
-│   │   ├── roi_cropper.py            # Auto-Crop ROI
-│   │   └── transforms.py             # Data Augmentation
-│   ├── models/                       
-│   │   ├── __init__.py
-│   │   ├── architectures.py          # Khởi tạo 3 mô hình
-│   │   ├── losses.py                 # Weighted Cross-Entropy
-│   │   ├── optimizer.py              # AdamW
-│   │   ├── scheduler.py              # CosineAnnealingLR
-│   │   └── trainer.py                # Vòng lặp huấn luyện
-│   ├── evaluation/                   
-│   │   ├── __init__.py
-│   │   ├── error_analysis.py         # Phân tích FP/FN
-│   │   ├── evaluator.py              # Xuất kết quả ra file
-│   │   └── metrics.py                # Tính toán chỉ số
-│   ├── xai/                          
-│   │   ├── __init__.py
-│   │   └── gradcam.py                # Trực quan hóa vùng AI chú ý
-│   └── utils/                        
-│       ├── __init__.py
-│       ├── checkpoint.py             
-│       ├── config.py                 
-│       ├── early_stopping.py         
-│       ├── logger.py                 
-│       └── seed.py                   
-├── tests/                            # Kiểm thử tự động (Pytest)
-├── .gitattributes
-├── .gitignore
-├── pyproject.toml                    
-├── requirements.txt
-└── README.md
+├── report/                  # Thư mục chứa báo cáo (định dạng PDF, DOCX...)
+├── review paper/            # Bài báo review (bài báo khoa học tham khảo)
+├── slide/                   # Slide thuyết trình (PPTX, PDF...)
+├── src/                     # Toàn bộ mã nguồn chính của dự án
+│   ├── eda.py               # Script Phân tích Khám phá Dữ liệu (EDA)
+│   ├── preprocess.py        # Script Tiền xử lý ảnh (Crop ROI, CLAHE, Resize)
+│   ├── train_baseline.py    # Script huấn luyện mô hình Baseline (có thể là ResNet18)
+│   ├── train_densenet.py    # Script huấn luyện mô hình DenseNet121
+│   ├── train_efficientnet.py# Script huấn luyện mô hình EfficientNet-B0
+│   ├── evaluate.py          # Script đánh giá mô hình trên tập Test
+│   └── xai_gradcam.py       # Script tạo Grad-CAM để giải thích mô hình
+├── README.md                # Tệp giới thiệu tổng quan dự án
+└── submission.json          # Tệp metadata nộp bài (có thể chứa thông tin nhóm, mô tả)
 ```
 ## 4. Pipeline
 ```text
