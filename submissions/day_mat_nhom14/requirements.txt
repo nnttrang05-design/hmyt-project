@@ -1,0 +1,18 @@
+# Core Data & Image Processing
+numpy==1.26.4
+pandas==2.2.1
+opencv-python==4.9.0.80
+Pillow==10.2.0
+
+# Visualization & Progress
+matplotlib==3.8.3
+seaborn==0.13.2
+tqdm==4.66.2
+
+# Deep Learning (Dành cho các file train/evaluate)
+torch==2.2.1
+torchvision==0.17.1
+scikit-learn==1.4.1
+
+# Explainable AI (Dành cho file xai_gradcam.py)
+grad-cam==1.5.0
