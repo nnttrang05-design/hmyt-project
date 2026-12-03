@@ -85,11 +85,13 @@ Tạo file CSV split (data/splits/train.csv, val.csv, test.csv) bằng notebooks
 ## 6. Cách chạy
 | File script | Nội dung |
 | :--- | :--- |
-|01_eda.py|	Phân bố nhãn, kiểm tra 2 mắt/bệnh nhân, chia tập |
-|02_preprocessing.py|	Xử lý hàng loạt ảnh ra data/processed/|
-|03_1_model_training_resnet18.py|	Train ResNet-18, đánh giá, Grad-CAM|
-|03_2_model_training_DenseNet.py|	Train DenseNet-121, đánh giá, Grad-CAM|
-|03_3_model_training_efficientnet.py|	Train EfficientNet-B0, đánh giá, Grad-CAM|
+|src/eda.py|	Phân tích khám phá dữ liệu (EDA): Phân bố nhãn, kiểm tra 2 mắt/bệnh nhân, chia tập|
+|src/preprocess.py|	Xử lý hàng loạt ảnh (Crop ROI, CLAHE, Resize 384x384) và lưu ra thư mục kết quả|
+|src/train_baseline.py|	Train mô hình ResNet-18 (Baseline)|
+|src/train_densenet.py|	Train mô hình DenseNet-121|
+|src/train_efficientnet.py|Train mô hình EfficientNet-B0|
+|src/evaluate.py|	Đánh giá mô hình trên tập Test (Confusion Matrix, báo cáo FP/FN)|
+|src/xai_gradcam.py|	Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý|
 
 ## 7. Lưu ý
 Không commit ảnh bệnh nhân, file CSV split hay trọng số .pth — .gitignore đã chặn.
