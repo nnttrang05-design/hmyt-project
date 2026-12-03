@@ -35,19 +35,24 @@
 
 ```text
 day_mat_nhom14/
-├── report/                  # Thư mục chứa báo cáo (định dạng PDF, DOCX...)
+├── data/                    # Thư mục chứa metadata của dữ liệu
+│   └── link_tai_du_lieu.txt # Link tải Kaggle và mã Checksum SHA-256 của tập dữ liệu
+├── report/                  # Thư mục chứa báo cáo (PDF, DOCX...)
 ├── review paper/            # Bài báo review (bài báo khoa học tham khảo)
 ├── slide/                   # Slide thuyết trình (PPTX, PDF...)
 ├── src/                     # Toàn bộ mã nguồn chính của dự án
 │   ├── eda.py               # Script Phân tích Khám phá Dữ liệu (EDA)
-│   ├── preprocess.py        # Script Tiền xử lý ảnh (Crop ROI, CLAHE, Resize)
-│   ├── train_baseline.py    # Script huấn luyện mô hình Baseline (có thể là ResNet18)
+│   ├── preprocess.py        # Script Tiền xử lý ảnh (Crop ROI, CLAHE, Resize) - Dùng CLI
+│   ├── train_baseline.py    # Script huấn luyện mô hình Baseline (ResNet18)
 │   ├── train_densenet.py    # Script huấn luyện mô hình DenseNet121
 │   ├── train_efficientnet.py# Script huấn luyện mô hình EfficientNet-B0
-│   ├── evaluate.py          # Script đánh giá mô hình trên tập Test
+│   ├── evaluate.py          # Script đánh giá mô hình trên tập Test (Confusion Matrix, FP/FN)
+│   ├── evaluate_ci.py       # Script tính 95% CI (Bootstrap), ROC-AUC, PR-AUC, Calibration
 │   └── xai_gradcam.py       # Script tạo Grad-CAM để giải thích mô hình
+├── .gitignore               # Bỏ qua các file rác, ảnh processed và model weights
 ├── README.md                # Tệp giới thiệu tổng quan dự án
-└── submission.json          # Tệp metadata nộp bài (có thể chứa thông tin nhóm, mô tả)
+├── requirements.txt         # Ghim phiên bản các thư viện (numpy, torch, opencv...)
+└── submission.json          # Tệp metadata nộp bài (chứa thông tin nhóm, mô tả)
 ```
 ## 4. Pipeline
 ```text
