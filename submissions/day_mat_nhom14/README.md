@@ -23,13 +23,13 @@
 | 5 | Đánh giá toàn diện | Accuracy, F1-macro, F1-weighted, Sensitivity, Specificity, Confusion Matrix |
 | 6 | Giải thích mô hình | Grad-CAM + sanity check, phân tích FP/FN theo từng mức độ |
 
-## 2. Kết quả
+## Bảng 2. Kết quả
 
 | Model | Params | Accuracy | F1-macro | Sensitivity (Nhãn 4) | Specificity (Nhãn 4) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ResNet18 | 11.2M | 93.08% | 53.86% | 80.77% | 98.28% |
-| DenseNet121 | 8.0M | 94.19% | 54.81% | 82.69% | 98.12% |
-| EfficientNet-B0 | 5.3M | 94.69% | 59.31% | 78.85% | 98.91% |
+| ResNet18 | 11.2M | 92.90% | 53.71% | 69.23% | 98.92% |
+| DenseNet121 | 8.0M | 93.89% | 58.70% | 69.23% | 99.17% |
+| EfficientNet-B0 | 5.3M | 91.66% | 52.35% | 78.85% | 98.40% |
 
 ## 3. Cấu trúc dự án
 
