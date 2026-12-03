@@ -1,0 +1,55 @@
+==================================================
+THÔNG TIN TẢI VÀ XÁC THỰC DỮ LIỆU (DATASET METADATA)
+==================================================
+
+1. Nguồn dữ liệu (Dataset Source):
+   - Tên bộ dữ liệu: BRSET (Brazilian Retinal Screening Dataset) - Bản phân chia Patient-wise
+   - Link tải trên Kaggle: https://www.kaggle.com/datasets/tanzinabdul/fundus-patientwise-split
+   - Tác giả/Nguồn gốc: Dutta et al. (2026), dựa trên bộ dữ liệu BRSET gốc.
+
+2. Cấu trúc thư mục yêu cầu (Sau khi mount vào Kaggle Notebook):
+   /kaggle/input/datasets/tanzinabdul/fundus-patientwise-split/dataset_split/
+   ├── train/
+   │   ├── train.csv
+   │   └── images/ (hoặc chứa ảnh trực tiếp)
+   ├── val/
+   │   ├── val.csv
+   │   └── images/
+   └── test/
+       ├── test.csv
+       └── images/
+
+3. Checksum (Mã băm xác thực dữ liệu):
+   - Thuật toán: SHA-256
+   - Mã băm file train.csv: 05b90b0b5f8f1d3ebb70eef9af5f86d23606cec336a331f6565f0c8f819d2fdb
+   - Mã băm file val.csv:   ecb2b501cb7414fbc4d197db3a8b7165f0c1f104ad58090493b5557694dfa04f
+   - Mã băm file test.csv:  35bd3bfcee5fabe1bc01664a8084b44e4083d4a1c4e0a096f7f03e3d61a55dbe
+   
+   *Ghi chú: Các mã băm trên được tính toán trực tiếp trên môi trường Kaggle. Bất kỳ ai khi tải dữ liệu từ link gốc và tính toán lại bằng thuật toán SHA-256 đều phải thu được kết quả trùng khớp, đảm bảo tính toàn vẹn dữ liệu.*==================================================
+THÔNG TIN TẢI VÀ XÁC THỰC DỮ LIỆU (DATASET METADATA)
+==================================================
+
+1. Nguồn dữ liệu (Dataset Source):
+   - Tên bộ dữ liệu: BRSET (Brazilian Retinal Screening Dataset) - Bản phân chia Patient-wise
+   - Link tải trên Kaggle: https://www.kaggle.com/datasets/tanzinabdul/fundus-patientwise-split
+   - Tác giả/Nguồn gốc: Dutta et al. (2026), dựa trên bộ dữ liệu BRSET gốc.
+
+2. Cấu trúc thư mục yêu cầu (Sau khi mount vào Kaggle Notebook):
+   /kaggle/input/datasets/tanzinabdul/fundus-patientwise-split/dataset_split/
+   ├── train/
+   │   ├── train.csv
+   │   └── images/ (hoặc chứa ảnh trực tiếp)
+   ├── val/
+   │   ├── val.csv
+   │   └── images/
+   └── test/
+       ├── test.csv
+       └── images/
+
+3. Checksum (Mã băm xác thực dữ liệu):
+   - Thuật toán: SHA-256
+   - Mã băm file train.csv: 05b90b0b5f8f1d3ebb70eef9af5f86d23606cec336a331f6565f0c8f819d2fdb
+   - Mã băm file val.csv:   ecb2b501cb7414fbc4d197db3a8b7165f0c1f104ad58090493b5557694dfa04f
+   - Mã băm file test.csv:  35bd3bfcee5fabe1bc01664a8084b44e4083d4a1c4e0a096f7f03e3d61a55dbe
+   
+   *Ghi chú: Các mã băm trên được tính toán trực tiếp trên môi trường Kaggle. Bất kỳ ai khi tải dữ liệu từ link gốc và tính toán lại bằng thuật toán SHA-256 đều phải thu được kết quả trùng khớp, đảm bảo tính toàn vẹn dữ liệu.*
