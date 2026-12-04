@@ -68,7 +68,7 @@ BRSET raw (.jpg, ảnh gốc + CSV nhãn)
 [3] Preprocess     → crop viền đen → CLAHE (LAB) → 384×384
         │
         ▼
-[4] Train          → AdamW 1e-4, batch 32, weighted CE, AMP, early stopping (patience 5)
+[4] Train          → AdamW 1e-4, batch 32, weighted CE, AMP, early stopping (patience 5, tối đa 12 epoch)
         │
         ▼
 [5] Evaluate       → F1-macro, Sensitivity, Specificity, Confusion Matrix, FP/FN
@@ -76,13 +76,7 @@ BRSET raw (.jpg, ảnh gốc + CSV nhãn)
         ▼
 [6] Explain        → Grad-CAM + sanity check
 ```
-## 5. Dữ liệu
-```text
-Tải BRSET (xem hướng dẫn trong docs/BRSET_DATASET_DOCUMENTATION.md).
-Giải nén vào data/raw/ — không commit ảnh (đã có .gitignore).
-Tạo file CSV split (data/splits/train.csv, val.csv, test.csv) bằng notebooks/01_eda.py hoặc lấy từ bản split có sẵn của BRSET.
-```
-## 6. Cách chạy
+## 5. Cách chạy
 | File script | Nội dung |
 | :--- | :--- |
 |src/eda.py|	Phân tích khám phá dữ liệu (EDA): Phân bố nhãn, kiểm tra 2 mắt/bệnh nhân, chia tập|
@@ -92,10 +86,13 @@ Tạo file CSV split (data/splits/train.csv, val.csv, test.csv) bằng notebooks
 |src/train_efficientnet.py|Train mô hình EfficientNet-B0|
 |src/evaluate.py|	Đánh giá mô hình trên tập Test (Confusion Matrix, báo cáo FP/FN)|
 |src/xai_gradcam.py|	Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý|
-
-## 7. Lưu ý
+```
+# Ví dụ chạy tiền xử lý
+python src/preprocess.py --input_dir /kaggle/input/.../dataset_split --output_dir /kaggle/working/processed
+```
+## 6. Lưu ý
 Không commit ảnh bệnh nhân, file CSV split hay trọng số .pth — .gitignore đã chặn.
-Kết quả chỉ mang tính nghiên cứu/đồ án, không dùng để chẩn đoán.
+Kết quả chỉ mang tính nghiên cứu, không dùng để chẩn đoán.
 
-## 8. Trích dẫn
-Dữ liệu được sử dụng trong đồ án: Nakayama et al. (2024). BRSET: A Brazilian Multilabel Ophthalmological Dataset of Retina Fundus Photos. [Link Kaggle](https://www.kaggle.com/datasets/tanzinabdul/fundus-patientwise-split)
+## 7. Trích dẫn
+Dữ liệu được sử dụng trong project: Nakayama et al. (2024). BRSET: A Brazilian Multilabel Ophthalmological Dataset of Retina Fundus Photos. [Link Kaggle](https://www.kaggle.com/datasets/tanzinabdul/fundus-patientwise-split)
