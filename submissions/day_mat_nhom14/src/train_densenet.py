@@ -1,10 +1,15 @@
+# =====================================================================
+# FILE: train_densenet.py
+# CHỨC NĂNG: Huấn luyện mô hình DenseNet-121
+# =====================================================================
+
 import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader
 from torchvision.models import densenet121, DenseNet121_Weights
 from sklearn.utils.class_weight import compute_class_weight
-from sklearn.metrics import classification_report, confusion_matrix, multilabel_confusion_matrix
+from sklearn.metrics import f1_score
 import albumentations as A
 from albumentations.pytorch import ToTensorV2
 import pandas as pd
@@ -13,11 +18,11 @@ import numpy as np
 import random
 import os
 import glob
-import matplotlib.pyplot as plt
-import seaborn as sns
 from tqdm import tqdm
 
-# Cố định seed
+cv2.setNumThreads(0)
+
+# Hàm set seed và worker_init_fn để tái lập kết quả 100%
 def set_seed(seed=42):
     random.seed(seed); np.random.seed(seed)
     torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
@@ -25,22 +30,33 @@ def set_seed(seed=42):
     torch.backends.cudnn.benchmark = False
 set_seed(42)
 
-cv2.setNumThreads(0)
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+def seed_worker(worker_id):
+    worker_seed = torch.initial_seed() % 2**32
+    np.random.seed(worker_seed)
+    random.seed(worker_seed)
 
-# Tự động tìm BASE (Giả định cấu trúc thư mục hoặc chạy trên Kaggle)
+g = torch.Generator()
+g.manual_seed(42)
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print("Thiết bị đang dùng:", device)
+
+# ==================== 1. TỰ ĐỘNG TÌM ĐƯỜNG DẪN ====================
 train_csv_paths = glob.glob("/kaggle/input/**/train.csv", recursive=True)
 if not train_csv_paths:
-    # Nếu chạy local, trỏ về thư mục data của dự án
+    # Fallback cho môi trường Local nếu cần
     train_csv_paths = glob.glob("../../data/splits/train.csv", recursive=True)
 
 if not train_csv_paths:
     raise FileNotFoundError("Không tìm thấy dữ liệu!")
 BASE = os.path.dirname(os.path.dirname(train_csv_paths[0]))
-PROC = os.path.join(BASE, "processed") # Thay đổi nếu cần
+PROC = "/kaggle/working/processed" if "kaggle" in BASE else os.path.join(BASE, "processed")
 
-CHECKPOINT_PATH = "checkpoint_densenet.pth"
-BEST_MODEL_PATH = "mo_hinh_densenet_tot_nhat.pth"
+CHECKPOINT_PATH = "/kaggle/working/checkpoint_densenet.pth"
+BEST_MODEL_PATH = "/kaggle/working/mo_hinh_densenet_tot_nhat.pth"
+
+# ⚠️ LƯU Ý: Nếu đây là lần đầu chạy với Macro F1, hãy xóa checkpoint cũ bằng lệnh:
+# if os.path.exists(CHECKPOINT_PATH): os.remove(CHECKPOINT_PATH)
 
 class DRDataset(Dataset):
     def __init__(self, df, img_dir, transform=None):
@@ -59,7 +75,6 @@ class DRDataset(Dataset):
 def main():
     df_train = pd.read_csv(f"{BASE}/train/train.csv")
     df_val   = pd.read_csv(f"{BASE}/val/val.csv")
-    df_test  = pd.read_csv(f"{BASE}/test/test.csv")
 
     train_tf = A.Compose([
         A.Resize(384, 384), A.HorizontalFlip(p=0.5), A.VerticalFlip(p=0.3), A.RandomRotate90(p=0.3),
@@ -67,88 +82,139 @@ def main():
         A.ColorJitter(brightness=0.2, contrast=0.2, p=0.3),
         A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)), ToTensorV2()
     ])
-    val_tf = A.Compose([A.Resize(384, 384), A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)), ToTensorV2()])
+    val_tf = A.Compose([
+        A.Resize(384, 384), 
+        A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)), ToTensorV2()
+    ])
 
     train_dataset = DRDataset(df_train, f"{PROC}/train", train_tf)
     val_dataset   = DRDataset(df_val, f"{PROC}/val", val_tf)
     
-    # DenseNet cần batch_size nhỏ hơn để tránh tràn RAM
-    train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True, num_workers=4, pin_memory=True, drop_last=True)
-    val_loader   = DataLoader(val_dataset, batch_size=16, shuffle=False, num_workers=4, pin_memory=True)
+    # Tối ưu num_workers cho Kaggle
+    num_workers = min(4, os.cpu_count() or 2)
+    BATCH_SIZE = 16 # DenseNet nặng, giữ batch size 16 để tránh OOM
 
+    train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True, 
+                              num_workers=num_workers, pin_memory=True, drop_last=True,
+                              worker_init_fn=seed_worker, generator=g, persistent_workers=True)
+    val_loader   = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False, 
+                              num_workers=num_workers, pin_memory=True,
+                              worker_init_fn=seed_worker, generator=g, persistent_workers=True)
+
+    # Xử lý mất cân bằng dữ liệu
     weights = compute_class_weight("balanced", classes=np.array([0,1,2,3,4]), y=df_train["DR_ICDR"].values)
     class_weights = torch.tensor(weights, dtype=torch.float32).to(device)
     criterion = nn.CrossEntropyLoss(weight=class_weights)
 
+    # Khởi tạo mô hình
     model = densenet121(weights=DenseNet121_Weights.IMAGENET1K_V1)
     model.classifier = nn.Linear(model.classifier.in_features, 5)
     model = model.to(device)
 
     EPOCHS = 30
-    optimizer = optim.AdamW(model.parameters(), lr=5e-5, weight_decay=1e-4) # DenseNet dùng lr nhỏ hơn
+    # DenseNet nhạy cảm với LR lớn, dùng 5e-5
+    optimizer = optim.AdamW(model.parameters(), lr=5e-5, weight_decay=1e-4) 
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS)
     scaler = torch.amp.GradScaler('cuda')
 
-    best_acc, patience, patience_counter = 0.0, 5, 0
+    start_epoch = 1
+    best_f1 = 0.0 
+    patience, patience_counter = 5, 0
 
-    print("Bắt đầu train DenseNet-121...")
-    for epoch in range(1, EPOCHS + 1):
+    # ==================== 2. KHÔI PHỤC CHECKPOINT ====================
+    if os.path.exists(CHECKPOINT_PATH):
+        print(f"\nTìm thấy checkpoint tại {CHECKPOINT_PATH}. Đang khôi phục...")
+        checkpoint = torch.load(CHECKPOINT_PATH, map_location=device, weights_only=False)
+        model.load_state_dict(checkpoint['model_state_dict'])
+        optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+        scaler.load_state_dict(checkpoint['scaler_state_dict'])
+        
+        start_epoch = checkpoint.get('epoch', 1) + 1
+        best_f1 = checkpoint.get('best_f1', 0.0)
+        patience_counter = checkpoint.get('patience_counter', 0)
+        
+        # Sửa lỗi nhịp giảm LR khi resume
+        scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS, last_epoch=start_epoch-1)
+        scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
+        scheduler.T_max = EPOCHS 
+        
+        print(f"Khôi phục thành công! Tiếp tục train từ Epoch {start_epoch}. (Best F1: {best_f1:.4f})\n")
+    else:
+        print("\nKhông tìm thấy checkpoint. Bắt đầu train từ đầu.\n")
+
+    # ==================== 3. HUẤN LUYỆN ====================
+    def train_one_epoch(model, loader, criterion, optimizer):
         model.train()
-        for imgs, labels in tqdm(train_loader, desc=f"Train Ep {epoch}"):
+        total_loss = 0
+        for imgs, labels in tqdm(loader, desc="Train", leave=False):
             imgs, labels = imgs.to(device), labels.to(device)
             optimizer.zero_grad()
             with torch.amp.autocast('cuda'):
-                loss = criterion(model(imgs), labels)
-            scaler.scale(loss).backward(); scaler.step(optimizer); scaler.update()
-        
-        model.eval()
-        correct, total = 0, 0
-        with torch.no_grad():
-            for imgs, labels in val_loader:
-                imgs, labels = imgs.to(device), labels.to(device)
-                preds = model(imgs).argmax(1)
-                correct += (preds == labels).sum().item(); total += labels.size(0)
-        
-        val_acc = correct / total
-        scheduler.step()
-        print(f"Epoch {epoch}/{EPOCHS} | Val Acc: {val_acc:.4f}")
+                outputs = model(imgs)
+                loss = criterion(outputs, labels)
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+            total_loss += loss.item() * imgs.size(0)
+        return total_loss / len(loader.dataset)
 
-        if val_acc > best_acc:
-            best_acc = val_acc; patience_counter = 0
+    @torch.no_grad()
+    def evaluate(model, loader, criterion):
+        model.eval()
+        total_loss = 0
+        all_preds, all_labels = [], []
+        
+        for imgs, labels in tqdm(loader, desc="Eval", leave=False):
+            imgs, labels = imgs.to(device), labels.to(device)
+            outputs = model(imgs)
+            loss = criterion(outputs, labels)
+            total_loss += loss.item() * imgs.size(0)
+            
+            preds = outputs.argmax(1)
+            all_preds.extend(preds.cpu().numpy())
+            all_labels.extend(labels.cpu().numpy())
+            
+        macro_f1 = f1_score(all_labels, all_preds, average='macro', zero_division=0)
+        return total_loss / len(loader.dataset), macro_f1
+
+    print("Bắt đầu train DenseNet-121...")
+    for epoch in range(start_epoch, EPOCHS + 1):
+        print(f"\nEpoch {epoch}/{EPOCHS}")
+        tl = train_one_epoch(model, train_loader, criterion, optimizer)
+        vl, val_f1 = evaluate(model, val_loader, criterion)
+        
+        current_lr = optimizer.param_groups[0]['lr']
+        scheduler.step()
+        
+        print(f"LR: {current_lr:.6f} | Train Loss: {tl:.4f} | Val Loss: {vl:.4f} | Val Macro F1: {val_f1:.4f}")
+
+        # Đánh giá và lưu theo Macro F1
+        if val_f1 > best_f1:
+            best_f1 = val_f1; patience_counter = 0
             torch.save(model.state_dict(), BEST_MODEL_PATH)
+            print(f" -> Đã lưu mô hình tốt nhất (Val Macro F1: {best_f1:.4f})")
         else:
             patience_counter += 1
-            if patience_counter >= patience:
-                print("Early stopping!"); break
+            print(f" -> Không cải thiện F1 (Patience: {patience_counter}/{patience})")
 
-    # ================= ĐÁNH GIÁ TRÊN TẬP TEST =================
-    print("\nĐánh giá trên tập Test...")
-    model.load_state_dict(torch.load(BEST_MODEL_PATH, map_location=device, weights_only=True))
-    test_loader = DataLoader(DRDataset(df_test, f"{PROC}/test", val_tf), batch_size=16, shuffle=False)
-    
-    all_preds, all_labels = [], []
-    with torch.no_grad():
-        for imgs, labels in tqdm(test_loader):
-            preds = model(imgs.to(device)).argmax(1).cpu().numpy()
-            all_preds.extend(preds); all_labels.extend(labels.numpy())
+        # Lưu Checkpoint sau mỗi epoch
+        checkpoint = {
+            'epoch': epoch, 
+            'model_state_dict': model.state_dict(),
+            'optimizer_state_dict': optimizer.state_dict(), 
+            'scheduler_state_dict': scheduler.state_dict(),
+            'scaler_state_dict': scaler.state_dict(), 
+            'best_f1': best_f1, 
+            'patience_counter': patience_counter
+        }
+        torch.save(checkpoint, CHECKPOINT_PATH)
 
-    class_names = ["0 Khong co", "1 Nhe", "2 Trung binh", "3 Nang", "4 Tang sinh"]
-    report_dict = classification_report(all_labels, all_preds, target_names=class_names, output_dict=True, zero_division=0)
-    print(classification_report(all_labels, all_preds, target_names=class_names, zero_division=0))
+        if patience_counter >= patience:
+            print(f"\nEarly stopping tại epoch {epoch}")
+            break
 
-    mcm = multilabel_confusion_matrix(all_labels, all_preds)
-    data_fp_fn = []
-    for i in range(5):
-        tn, fp, fn, tp = mcm[i].ravel()
-        spec = tn / (tn + fp) if (tn + fp) > 0 else 0
-        data_fp_fn.append({"Muc do": class_names[i], "TP": tp, "FP": fp, "FN": fn, "TN": tn, "Specificity": f"{spec:.4f}"})
-    
-    df_fp_fn = pd.DataFrame(data_fp_fn)
-    print("\nBảng phân tích lỗi FP/FN:\n", df_fp_fn.to_string(index=False))
-
-    # Lưu file CSV
-    pd.DataFrame(report_dict).transpose().to_csv("classification_report_densenet.csv")
-    df_fp_fn.to_csv("fp_fn_analysis_densenet.csv", index=False)
+    print(f"\nHoàn tất! Val Macro F1 tốt nhất: {best_f1:.4f}")
+    print(f"Mô hình đã được lưu tại: {BEST_MODEL_PATH}")
 
 if __name__ == "__main__":
     main()
