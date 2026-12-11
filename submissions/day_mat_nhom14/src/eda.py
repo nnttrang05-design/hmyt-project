@@ -1,27 +1,8 @@
-import os
-import glob
+# =====================================================================
+# FILE: eda.py
+# CHỨC NĂNG: Phân tích Khám phá Dữ liệu (EDA) cho BRSET
+# =====================================================================
 
-print("--- KIỂM TRA CẤU TRÚC THƯ MỤC INPUT ---")
-# Liệt kê tất cả các thư mục có trong /kaggle/input
-if os.path.exists("/kaggle/input"):
-    for item in os.listdir("/kaggle/input"):
-        print(f"Thư mục: {item}")
-else:
-    print("Thư mục /kaggle/input không tồn tại. Bạn chưa thêm dataset!")
-
-print("\n--- TÌM FILE TRAIN.CSV ---")
-# Tìm tất cả file train.csv trong /kaggle/input
-found_files = glob.glob("/kaggle/input/**/train.csv", recursive=True)
-
-if not found_files:
-    print("Không tìm thấy file train.csv nào. Hãy chắc chắn bạn đã bấm 'Add Input'.")
-else:
-    for f in found_files:
-        print(f"Đã tìm thấy: {f}")
-        # Lấy thư mục cha chứa file dataset_split
-        base_dir = os.path.dirname(os.path.dirname(f))
-        print(f"-> Đường dẫn BASE nên dùng là: {base_dir}")
-# ==================== THIẾT LẬP TỰ ĐỘNG & EDA PHÂN BỐ NHÃN ====================
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -29,182 +10,137 @@ import numpy as np
 import os
 import glob
 
-# 1. TỰ ĐỘNG TÌM ĐƯỜNG DẪN CHỨA FILE TRAIN.CSV
-print("Đang tự động tìm kiếm dữ liệu...")
-train_csv_paths = glob.glob("/kaggle/input/**/train.csv", recursive=True)
-valid_paths = [p for p in train_csv_paths if "dataset_split" in p]
+def run_eda():
+    # 1. TỰ ĐỘNG TÌM ĐƯỜNG DẪN CHỨA FILE TRAIN.CSV
+    print("Đang tự động tìm kiếm dữ liệu...")
+    train_csv_paths = glob.glob("/kaggle/input/**/train.csv", recursive=True)
+    valid_paths = [p for p in train_csv_paths if "dataset_split" in p]
 
-if not valid_paths:
-    raise FileNotFoundError("Không tìm thấy dữ liệu! Hãy chắc chắn bạn đã bấm 'Add Input' và thêm dataset.")
+    if not valid_paths:
+        raise FileNotFoundError("Không tìm thấy dữ liệu! Hãy chắc chắn bạn đã bấm 'Add Input' và thêm dataset.")
 
-BASE = os.path.dirname(os.path.dirname(valid_paths[0]))
-print(f"-> Đã tìm thấy đường dẫn dữ liệu: {BASE}\n")
+    BASE = os.path.dirname(os.path.dirname(valid_paths[0]))
+    print(f"-> Đã tìm thấy đường dẫn dữ liệu: {BASE}\n")
 
-# 2. ĐỌC DỮ LIỆU
-df_train = pd.read_csv(f"{BASE}/train/train.csv")
-df_val   = pd.read_csv(f"{BASE}/val/val.csv")
-df_test  = pd.read_csv(f"{BASE}/test/test.csv")
-df = pd.concat([df_train, df_val, df_test], ignore_index=True)
+    # 2. ĐỌC DỮ LIỆU
+    df_train = pd.read_csv(f"{BASE}/train/train.csv")
+    df_val   = pd.read_csv(f"{BASE}/val/val.csv")
+    df_test  = pd.read_csv(f"{BASE}/test/test.csv")
+    df = pd.concat([df_train, df_val, df_test], ignore_index=True)
 
-print("=" * 60)
-print("KÍCH THƯỚC TẬP DỮ LIỆU - BRSET")
-print("=" * 60)
-print(f"Train : {len(df_train):>6,} ảnh  |  {df_train['patient_id'].nunique():>5,} bệnh nhân")
-print(f"Val   : {len(df_val):>6,} ảnh  |  {df_val['patient_id'].nunique():>5,} bệnh nhân")
-print(f"Test  : {len(df_test):>6,} ảnh  |  {df_test['patient_id'].nunique():>5,} bệnh nhân")
+    # 3. IN THÔNG TIN KÍCH THƯỚC & KIỂM TRA RÒ RỈ (DATA LEAKAGE)
+    print("=" * 60)
+    print("KÍCH THƯỚC TẬP DỮ LIỆU - BRSET")
+    print("=" * 60)
+    print(f"Train : {len(df_train):>6,} ảnh  |  {df_train['patient_id'].nunique():>5,} bệnh nhân")
+    print(f"Val   : {len(df_val):>6,} ảnh  |  {df_val['patient_id'].nunique():>5,} bệnh nhân")
+    print(f"Test  : {len(df_test):>6,} ảnh  |  {df_test['patient_id'].nunique():>5,} bệnh nhân")
 
-p_tr = set(df_train.patient_id.astype(str))
-p_va = set(df_val.patient_id.astype(str))
-p_te = set(df_test.patient_id.astype(str))
-print(f"\nTrùng Train ↔ Val  : {len(p_tr & p_va)}  {'OK' if len(p_tr & p_va) == 0 else 'LEAK!'}")
-print(f"Trùng Train ↔ Test : {len(p_tr & p_te)}  {'OK' if len(p_tr & p_te) == 0 else 'LEAK!'}")
-print(f"Trùng Val   ↔ Test : {len(p_va & p_te)}  {'OK' if len(p_va & p_te) == 0 else 'LEAK!'}")
-
-count_all = df["DR_ICDR"].value_counts().sort_index()
-ten_nhan = {0: "Không có", 1: "Nhẹ", 2: "Trung bình", 3: "Nặng", 4: "Tăng sinh"}
-print("\n" + "=" * 60)
-print("PHÂN BỐ MỨC ĐỘ DR_ICDR")
-print("=" * 60)
-for k in count_all.index:
-    print(f"  Nhãn {k} ({ten_nhan.get(k, '?'):<10}): {count_all[k]:>6,} ảnh")
-
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-# SỬA LỖI: ax=axes[0] thay vì ax=axes
-sns.countplot(data=df, x="DR_ICDR", hue="DR_ICDR", palette="viridis", legend=False, ax=axes[0])
-axes[0].set_title("Phân bố tổng mức độ DR_ICDR", fontweight="bold")
-
-dist_table = pd.DataFrame({
-    "Train": df_train["DR_ICDR"].value_counts(normalize=True).sort_index() * 100,
-    "Val":   df_val["DR_ICDR"].value_counts(normalize=True).sort_index() * 100,
-    "Test":  df_test["DR_ICDR"].value_counts(normalize=True).sort_index() * 100,
-}).round(2)
-
-# SỬA LỖI: ax=axes[1]
-dist_table.T.plot(kind="bar", ax=axes[1], colormap="viridis", width=0.75)
-axes[1].set_title("Tỷ lệ % từng nhãn theo Tập", fontweight="bold")
-
-plt.tight_layout()
-plt.savefig("/kaggle/working/phan_bo_nhan.png", dpi=150, bbox_inches="tight")
-plt.show()
-# ==================== KIỂM TRA SỐ MẮT VÀ ẢNH TRÙNG LẶP ====================
-print("\n" + "=" * 60)
-print("KIỂM TRA SỐ MẮT VÀ ẢNH TRÙNG LẶP")
-print("=" * 60)
-
-so_anh_moi_bn = df.groupby("patient_id").size()
-so_mat_moi_bn = df.groupby("patient_id")["exam_eye"].nunique(dropna=True)
-
-print(f"Bệnh nhân chỉ có 1 mắt : {(so_mat_moi_bn == 1).sum():,}")
-print(f"Bệnh nhân có đủ 2 mắt  : {(so_mat_moi_bn == 2).sum():,}")
-
-anh_cua_tung_mat = df.groupby(["patient_id", "exam_eye"]).size()
-trung_lap = anh_cua_tung_mat[anh_cua_tung_mat > 1]
-if len(trung_lap) == 0:
-    print("-> KHÔNG CÓ hiện tượng trùng lặp ảnh trên cùng 1 mắt.")
-else:
-    print(f"-> CẢNH BÁO: Có {len(trung_lap)} trường hợp một mắt bị chụp nhiều hơn 1 ảnh!")
-
-pivot_pct = pd.crosstab(df["exam_eye"], df["DR_ICDR"], normalize="index") * 100
-print("\nBảng tỷ lệ % nhãn DR theo Mắt (1=Trái, 2=Phải):")
-print(pivot_pct.round(2))
-# ==================== HIỂN THỊ ẢNH MẪU 5 MỨC ĐỘ ====================
-import cv2
-import os
-import matplotlib.pyplot as plt
-
-ten_muc_do = {0: "Nhãn 0: Không có", 1: "Nhãn 1: Nhẹ", 2: "Nhãn 2: Trung bình", 
-              3: "Nhãn 3: Nặng", 4: "Nhãn 4: Tăng sinh"}
-
-anh_mau = {}
-for muc in range(5):
-    df_muc = df[df["DR_ICDR"] == muc]
-    if len(df_muc) > 0:
-        row = df_muc.sample(1, random_state=42).iloc[0]
-        # Kiểm tra cả 2 cấu trúc thư mục phổ biến để chắc chắn tìm thấy ảnh
-        for split in ["train", "val", "test"]:
-            path_1 = f"{BASE}/{split}/images/{row['image_id']}.jpg"
-            path_2 = f"{BASE}/{split}/{row['image_id']}.jpg"
-            
-            if os.path.exists(path_1):
-                anh_mau[muc] = path_1
-                break
-            elif os.path.exists(path_2):
-                anh_mau[muc] = path_2
-                break
-
-fig, axes = plt.subplots(2, 3, figsize=(15, 10))
-axes = axes.flatten()
-
-for i, muc in enumerate(range(5)):
-    ax = axes[i]
-    # KIỂM TRA AN TOÀN: Đảm bảo khóa 'muc' tồn tại và file thực sự có trên đĩa
-    if muc in anh_mau and os.path.exists(anh_mau[muc]):
-        img = cv2.imread(anh_mau[muc])
-        if img is not None: # Tránh lỗi nếu file hỏng
-            img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-            ax.imshow(img)
-            ax.set_title(ten_muc_do[muc], fontsize=13, fontweight="bold")
-        else:
-            ax.text(0.5, 0.5, "Lỗi đọc file ảnh", ha='center', va='center', color='red')
-    else:
-        ax.text(0.5, 0.5, "Không tìm thấy ảnh", ha='center', va='center', color='red')
-    ax.axis("off")
-
-axes[5].axis("off")
-plt.suptitle("Ví dụ ảnh đáy mắt theo từng mức độ (BRSET)", fontsize=15, fontweight="bold")
-plt.tight_layout()
-plt.savefig("/kaggle/working/anh_mau_theo_muc_do.png", dpi=150, bbox_inches="tight")
-plt.show()
-# ==================== BIỂU ĐỒ CƯỜNG ĐỘ ĐIỂM ẢNH (TRƯỚC/SAU CLAHE) ====================
-import cv2
-import numpy as np
-import matplotlib.pyplot as plt
-import os
-
-dong = df.sample(1, random_state=42).iloc[0]
-ten_anh = dong["image_id"] + ".jpg"
-duong_dan = None
-
-# SỬA LỖI 1: Tìm kiếm với cấu trúc thư mục dự phòng
-for tap in ["train", "val", "test"]:
-    path_1 = f"{BASE}/{tap}/images/{ten_anh}"
-    path_2 = f"{BASE}/{tap}/{ten_anh}"
+    p_tr = set(df_train.patient_id.astype(str))
+    p_va = set(df_val.patient_id.astype(str))
+    p_te = set(df_test.patient_id.astype(str))
     
-    if os.path.exists(path_1):
-        duong_dan = path_1
-        break
-    elif os.path.exists(path_2):
-        duong_dan = path_2
-        break
+    print(f"\nTrùng Train ↔ Val  : {len(p_tr & p_va)}  {'OK' if len(p_tr & p_va) == 0 else 'LEAK!'}")
+    print(f"Trùng Train ↔ Test : {len(p_tr & p_te)}  {'OK' if len(p_tr & p_te) == 0 else 'LEAK!'}")
+    print(f"Trùng Val   ↔ Test : {len(p_va & p_te)}  {'OK' if len(p_va & p_te) == 0 else 'LEAK!'}")
 
-# Chặn lỗi crash nếu không tìm thấy ảnh
-if duong_dan is None:
-    raise FileNotFoundError(f"Không tìm thấy ảnh {ten_anh} trong bất kỳ tập nào!")
+    # 4. TÍNH TOÁN SỐ LIỆU PHÂN BỐ
+    ten_nhan = {0: "Không có", 1: "Nhẹ", 2: "Trung bình", 3: "Nặng", 4: "Tăng sinh"}
+    ten_nhan_full = {0: "0 - Không có", 1: "1 - Nhẹ", 2: "2 - Trung bình", 3: "3 - Nặng", 4: "4 - Tăng sinh"}
 
-anh_goc = cv2.imread(duong_dan)
-if anh_goc is None:
-    raise ValueError(f"File ảnh tồn tại nhưng không thể đọc được: {duong_dan}")
+    count_train = df_train["DR_ICDR"].value_counts().sort_index()
+    count_val   = df_val["DR_ICDR"].value_counts().sort_index()
+    count_test  = df_test["DR_ICDR"].value_counts().sort_index()
 
-anh_xam = cv2.cvtColor(anh_goc, cv2.COLOR_BGR2GRAY)
-clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-anh_clahe = clahe.apply(anh_xam)
+    # ==================== VẼ BIỂU ĐỒ ====================
+    print("\nĐang vẽ biểu đồ phân bố nhãn...")
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6))
 
-fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+    # --- BIỂU ĐỒ 1: PHÂN BỐ TỔNG THỂ ---
+    sns.countplot(data=df, x="DR_ICDR", hue="DR_ICDR", palette="viridis", legend=False, ax=axes[0])
+    axes[0].set_title("Phân bố tổng mức độ DR_ICDR (Toàn bộ 16.266 ảnh)", fontweight="bold")
+    axes[0].set_xlabel("Mức độ bệnh (DR_ICDR)")
+    axes[0].set_ylabel("Số lượng ảnh")
+    
+    # Tăng giới hạn trục Y để chữ không chạm viền
+    axes[0].set_ylim(0, axes[0].get_ylim()[1] * 1.15)
 
-# SỬA LỖI 2: Mở rộng dải histogram ra toàn bộ 0-255
-axes[0].hist(anh_xam.ravel(), bins=256, range=[0, 255], color="#4a4a4a", alpha=0.9)
-axes[0].set_title("TRƯỚC KHI ÁP DỤNG CLAHE\nPhân bố lệch về tối", fontsize=14, fontweight="bold")
-axes[0].set_xlabel("Cường độ điểm ảnh (0 - 255)")
-axes[0].set_ylabel("Số lượng điểm ảnh")
+    # Ghi % lên đầu mỗi cột
+    total_samples = len(df)
+    for p in axes[0].patches:
+        height = p.get_height()
+        if height > 0:
+            percent = (height / total_samples) * 100
+            axes[0].annotate(f'{percent:.1f}%', (p.get_x() + p.get_width() / 2., height), 
+                             ha='center', va='bottom', fontsize=11, fontweight='bold')
 
-axes[1].hist(anh_clahe.ravel(), bins=256, range=[0, 255], color="#1f77b4", alpha=0.9)
-axes[1].set_title("SAU KHI ÁP DỤNG CLAHE\nPhân bố đều hơn", fontsize=14, fontweight="bold", color="#1f77b4")
-axes[1].set_xlabel("Cường độ điểm ảnh (0 - 255)")
-axes[1].set_ylabel("Số lượng điểm ảnh")
+    # --- BIỂU ĐỒ 2: CỘT CHỒNG THỂ HIỆN SỐ LƯỢNG THỰC TẾ ---
+    df_counts = pd.DataFrame({
+        "Train (80%)": count_train,
+        "Validation (10%)": count_val,
+        "Test (10%)": count_test
+    }).fillna(0)
 
-plt.suptitle(f"So sánh phân bố cường độ điểm ảnh: {ten_anh}", fontsize=16, fontweight="bold")
-plt.tight_layout()
-plt.savefig("/kaggle/working/bieu_do_clahe.png", dpi=200, bbox_inches="tight")
-plt.show()
-print(f"Đã lưu biểu đồ và xử lý thành công ảnh: {ten_anh}")
+    # Đổi tên nhãn để Legend hiển thị đẹp hơn
+    df_counts = df_counts.rename(index=ten_nhan_full)
+
+    df_counts.T.plot(kind="bar", stacked=True, ax=axes[1], colormap="viridis", width=0.6)
+    axes[1].set_title("Số lượng ảnh thực tế của từng nhãn trong các Tập", fontweight="bold")
+    axes[1].set_xlabel("Tập dữ liệu")
+    axes[1].set_ylabel("Số lượng ảnh")
+    axes[1].tick_params(axis='x', rotation=0)
+    axes[1].legend(title="Mức độ bệnh", bbox_to_anchor=(1.05, 1), loc='upper left')
+
+    totals_per_split = df_counts.T.sum(axis=1) 
+    axes[1].set_ylim(0, totals_per_split.max() * 1.15)
+
+    for i, split_name in enumerate(df_counts.T.index):
+        cumulative_height = 0
+        split_data = df_counts.T.iloc[i]
+        
+        # Ghi % bên trong mỗi khối màu
+        for j, label in enumerate(split_data.index):
+            value = split_data[label]
+            if value > 0:
+                percent = (value / totals_per_split.iloc[i]) * 100
+                y_pos = cumulative_height + (value / 2)
+                text_color = 'white' if j < 4 else 'black'
+                
+                if percent > 1.5: 
+                    axes[1].text(i, y_pos, f'{percent:.1f}%', ha='center', va='center', 
+                                 fontsize=9, fontweight='bold', color=text_color)
+                cumulative_height += value
+                
+        # Ghi % tổng ở trên đỉnh cột
+        overall_percent = (totals_per_split.iloc[i] / total_samples) * 100
+        axes[1].text(i, cumulative_height + (totals_per_split.max() * 0.02), 
+                     f'Tổng: {overall_percent:.1f}%', ha='center', va='bottom', 
+                     fontsize=11, fontweight='bold', color='black')
+
+    plt.tight_layout()
+    os.makedirs("/kaggle/working/figures", exist_ok=True)
+    save_path = "/kaggle/working/figures/phan_bo_nhan.png"
+    plt.savefig(save_path, dpi=150, bbox_inches="tight")
+    plt.show()
+    print(f"-> Đã lưu biểu đồ tại: {save_path}")
+
+    # ==================== IN BẢNG SỐ LIỆU CHI TIẾT ====================
+    print("\n" + "="*80)
+    print("BẢNG SỐ LIỆU CHI TIẾT: SỐ LƯỢNG ẢNH VÀ TỶ LỆ ĐÓNG GÓP VÀO TỔNG THỂ")
+    print("="*80)
+
+    for nhan in range(5):
+        so_anh_train = count_train.get(nhan, 0)
+        so_anh_val = count_val.get(nhan, 0)
+        so_anh_test = count_test.get(nhan, 0)
+        tong_nhan = so_anh_train + so_anh_val + so_anh_test
+        
+        print(f"\nNhãn {nhan} ({ten_nhan[nhan]}): Tổng cộng {tong_nhan:,} ảnh (Chiếm {tong_nhan/len(df)*100:.2f}% toàn bộ dataset)")
+        print(f"  - Trong tập Train: {so_anh_train:,} ảnh (Chiếm {so_anh_train/len(df_train)*100:.2f}% của Train)")
+        print(f"  - Trong tập Val  : {so_anh_val:,} ảnh (Chiếm {so_anh_val/len(df_val)*100:.2f}% của Val)")
+        print(f"  - Trong tập Test : {so_anh_test:,} ảnh (Chiếm {so_anh_test/len(df_test)*100:.2f}% của Test)")
+
+    print("\n" + "="*80)
+
+if __name__ == "__main__":
+    run_eda()
