@@ -17,19 +17,21 @@
 | # | Mục tiêu | Cách thực hiện |
 |---|----------|----------------|
 | 1 | Tiền xử lý ảnh y khoa đúng chuẩn | Cắt viền đen (ROI) + CLAHE trên không gian LAB + Resize 384×384 |
-| 2 | Chống rò rỉ dữ liệu | Chia tập **theo bệnh nhân** (patient-level), có test tự động |
+| 2 | Chống rò rỉ dữ liệu | Chia tập **theo bệnh nhân** (patient-level 80/10/10), có test tự động |
 | 3 | Xử lý mất cân bằng lớp | Weighted Cross-Entropy (trọng số `balanced`) |
 | 4 | So sánh kiến trúc | ResNet18 / DenseNet121 / EfficientNet-B0, cùng recipe huấn luyện |
-| 5 | Đánh giá toàn diện | Accuracy, F1-macro, F1-weighted, Sensitivity, Specificity, Confusion Matrix |
+| 5 | Đánh giá toàn diện | Accuracy, F1-macro, Macro AUC, Sensitivity, Specificity, Confusion Matrix |
 | 6 | Giải thích mô hình | Grad-CAM + sanity check, phân tích FP/FN theo từng mức độ |
 
-## Bảng 2. Kết quả
+## 2. Bảng Kết quả (Test Set)
 
-| Mô hình | Params | Accuracy | F1-macro | Sensitivity (Nhãn 4) | Specificity (Nhãn 4) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| ResNet-18 | 11.2M | 88.88% | 47.44% | 75.00% | 97.89% |
-| DenseNet-121 | 8.0M | **95.43%** | **60.34%** | 67.31% | **99.43%** |
-| EfficientNet-B0 | **5.3M** | 93.70% | 54.91% | **82.69%** | 98.09% |
+| Mô hình | Params | Accuracy | F1-macro | Macro AUC | Sensitivity (Nhãn 4) | Specificity (Nhãn 4) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ResNet-18 | 11.2M | 88.88% | 47.44% | 0.933 | 75.00% | 97.89% |
+| DenseNet-121 | 8.0M | **95.43%** | **60.34%** | **0.961** | 67.31% | **99.43%** |
+| EfficientNet-B0 | **5.3M** | 93.70% | 54.91% | 0.944 | **82.69%** | 98.09% |
+
+*(Ghi chú: DenseNet-121 là mô hình tốt nhất tổng thể, trong khi EfficientNet-B0 là mô hình nhẹ nhất nhưng bắt bệnh nặng (Nhãn 4) tốt nhất).*
 
 ## 3. Cấu trúc dự án
 
@@ -42,12 +44,11 @@ day_mat_nhom14/
 ├── slide/                   # Slide thuyết trình (PPTX, PDF...)
 ├── src/                     # Toàn bộ mã nguồn chính của dự án
 │   ├── eda.py               # Script Phân tích Khám phá Dữ liệu (EDA)
-│   ├── preprocess.py        # Script Tiền xử lý ảnh (Crop ROI, CLAHE, Resize) - Dùng CLI
+│   ├── preprocess.py        # Script Tiền xử lý ảnh (Crop ROI, CLAHE, Resize)
 │   ├── train_baseline.py    # Script huấn luyện mô hình Baseline (ResNet18)
 │   ├── train_densenet.py    # Script huấn luyện mô hình DenseNet121
 │   ├── train_efficientnet.py# Script huấn luyện mô hình EfficientNet-B0
-│   ├── evaluate.py          # Script đánh giá mô hình trên tập Test (Confusion Matrix, FP/FN)
-│   ├── evaluate_ci.py       # Script tính 95% CI (Bootstrap), ROC-AUC, PR-AUC, Calibration
+│   ├── evaluate.py          # Script đánh giá mô hình (Report, Confusion Matrix, ROC/AUC, FP/FN)
 │   └── xai_gradcam.py       # Script tạo Grad-CAM để giải thích mô hình
 ├── .gitignore               # Bỏ qua các file rác, ảnh processed và model weights
 ├── README.md                # Tệp giới thiệu tổng quan dự án
@@ -59,22 +60,22 @@ day_mat_nhom14/
 BRSET raw (.jpg, ảnh gốc + CSV nhãn)
         │
         ▼
-[1] EDA            → phân bố nhãn, số mắt/bệnh nhân, kích thước ảnh
+[1] EDA            → phân bố nhãn, số mắt/bệnh nhân, kiểm tra dữ liệu thiếu
         │
         ▼
-[2] Split          → patient-level 70/15/15  (chống leakage)
+[2] Split          → patient-level 80/10/10 (chống leakage)
         │
         ▼
-[3] Preprocess     → crop viền đen → CLAHE (LAB) → 384×384
+[3] Preprocess     → crop viền đen → CLAHE (LAB) → Resize 384×384
         │
         ▼
-[4] Train          → AdamW 1e-4, batch 32, weighted CE, AMP, early stopping (patience 5, tối đa 12 epoch)
+[4] Train          → AdamW, Weighted CE, AMP, CosineAnnealingLR, Early Stopping (tối đa 30 epochs)
         │
         ▼
-[5] Evaluate       → F1-macro, Sensitivity, Specificity, Confusion Matrix, FP/FN
+[5] Evaluate       → F1-macro, Macro AUC, Sensitivity, Specificity, Confusion Matrix, FP/FN
         │
         ▼
-[6] Explain        → Grad-CAM + sanity check
+[6] Explain        → Grad-CAM + Sanity check (Đánh giá AI nhìn đúng vùng bệnh hay bị "học vẹt")
 ```
 ## 5. Cách chạy
 | File script | Nội dung |
@@ -84,7 +85,7 @@ BRSET raw (.jpg, ảnh gốc + CSV nhãn)
 |src/train_baseline.py|	Train mô hình ResNet-18 (Baseline)|
 |src/train_densenet.py|	Train mô hình DenseNet-121|
 |src/train_efficientnet.py|Train mô hình EfficientNet-B0|
-|src/evaluate.py|	Đánh giá mô hình trên tập Test (Confusion Matrix, báo cáo FP/FN)|
+|src/evaluate.py|	Đánh giá mô hình trên tập Test (Báo cáo, ROC/AUC, FP/FN)|
 |src/xai_gradcam.py|	Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý|
 ```
 # Ví dụ chạy tiền xử lý
