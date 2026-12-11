@@ -9,10 +9,11 @@ matplotlib==3.8.3
 seaborn==0.13.2
 tqdm==4.66.2
 
-# Deep Learning (Dành cho các file train/evaluate)
-torch==2.2.1
-torchvision==0.17.1
+# Deep Learning & Data Augmentation
+torch>=2.2.1
+torchvision>=0.17.1
 scikit-learn==1.4.1
+albumentations==1.4.0
 
-# Explainable AI (Dành cho file xai_gradcam.py)
+# Explainable AI
 grad-cam==1.5.0
