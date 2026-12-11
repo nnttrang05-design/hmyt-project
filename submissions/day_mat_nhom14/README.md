@@ -92,7 +92,7 @@ BRSET raw (.jpg, ảnh gốc + CSV nhãn)
 python src/preprocess.py --input_dir /kaggle/input/.../dataset_split --output_dir /kaggle/working/processed
 ```
 ## 6. Lưu ý
-Không commit ảnh bệnh nhân, file CSV split hay trọng số .pth — .gitignore đã chặn.
+Không commit ảnh bệnh nhân, file CSV split hay trọng số .pth - .gitignore đã chặn.
 Kết quả chỉ mang tính nghiên cứu, không dùng để chẩn đoán.
 
 ## 7. Trích dẫn
