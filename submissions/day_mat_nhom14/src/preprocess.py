@@ -1,9 +1,14 @@
+# =====================================================================
+# FILE: preprocess.py
+# CHỨC NĂNG: Minh họa và tiền xử lý hàng loạt ảnh võng mạc (ROI + CLAHE)
+# =====================================================================
+
 import os
 import cv2
 import numpy as np
 import pandas as pd
 import matplotlib
-matplotlib.use('Agg') # Đảm bảo vẽ biểu đồ không cần giao diện (dành cho server/Kaggle)
+matplotlib.use('Agg') # Đảm bảo vẽ biểu đồ không cần giao diện
 import matplotlib.pyplot as plt
 import threading
 import multiprocessing
@@ -12,19 +17,21 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
+# 1. TẮT ĐA LUỒNG NỘI BỘ CỦA OPENCV (Chống tranh chấp CPU)
+cv2.setNumThreads(0)
+
 # ==================== CẤU HÌNH ĐƯỜNG DẪN ====================
-# Đường dẫn chuẩn trên Kaggle cho dataset của bạn
+# Đường dẫn chuẩn trên Kaggle
 BASE = Path("/kaggle/input/fundus-patientwise-split/dataset_split")
 OUT_DIR = Path("/kaggle/working/processed")
 SIZE = 384
 
-# Nếu chạy Local (máy cá nhân), bạn comment 2 dòng trên và mở comment 2 dòng dưới:
+# Nếu chạy Local (máy cá nhân), comment 2 dòng trên và mở comment 2 dòng dưới:
 # BASE = Path(__file__).resolve().parent.parent.parent / "fundus-patientwise-split" / "dataset_split"
 # OUT_DIR = Path(__file__).resolve().parent.parent / "processed"
 
 # ==================== CÁC HÀM TIỆN ÍCH ====================
 def crop_black_border(img, tol=10):
-    """Cắt bỏ viền đen xung quanh ảnh võng mạc."""
     if img is None: return None
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     mask = gray > tol
@@ -36,7 +43,6 @@ def crop_black_border(img, tol=10):
     return img
 
 def apply_clahe(img):
-    """Áp dụng CLAHE để tăng cường độ tương phản."""
     if img is None: return None
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
     l, a, b = cv2.split(lab)
@@ -46,30 +52,28 @@ def apply_clahe(img):
 
 # ==================== 1. MINH HỌA QUÁ TRÌNH ====================
 def illustrate_preprocessing(base_dir, out_dir):
-    """Minh họa pipeline tiền xử lý trên 1 ảnh mẫu."""
     print("\n--- Đang tạo ảnh minh họa tiền xử lý ---")
     train_csv = base_dir / "train" / "train.csv"
-    
     if not train_csv.exists():
         print(f" Không tìm thấy {train_csv} để chạy minh họa. Bỏ qua.")
         return
         
     df = pd.read_csv(train_csv)
-    
-    # Lấy ngẫu nhiên 1 ảnh từ dataframe
-    ten_anh_minh_hoa = df.sample(1, random_state=1).iloc[0]["image_id"] + ".jpg"
+    image_id = df.sample(1, random_state=1).iloc[0]["image_id"]
     duong_dan_goc = None
 
-    # Tìm ảnh trong các tập
+    # 2. HỖ TRỢ ĐA ĐUÔI FILE
     for split in ["train", "val", "test"]:
-        for p in [base_dir / split / "images" / ten_anh_minh_hoa, base_dir / split / ten_anh_minh_hoa]:
-            if p.exists():
-                duong_dan_goc = p
-                break
+        for ext in [".jpg", ".png", ".jpeg", ".JPG", ".PNG"]:
+            for p in [base_dir / split / "images" / f"{image_id}{ext}", base_dir / split / f"{image_id}{ext}"]:
+                if p.exists():
+                    duong_dan_goc = p
+                    break
+            if duong_dan_goc: break
         if duong_dan_goc: break
 
     if not duong_dan_goc:
-        print(f" Không tìm thấy file ảnh mẫu {ten_anh_minh_hoa} trong thư mục. Bỏ qua minh họa.")
+        print(f" Không tìm thấy ảnh mẫu {image_id}. Bỏ qua minh họa.")
         return
 
     anh_goc = cv2.imread(str(duong_dan_goc))
@@ -77,14 +81,20 @@ def illustrate_preprocessing(base_dir, out_dir):
         print(" Lỗi đọc file ảnh mẫu.")
         return
 
-    # Thực hiện pipeline
     anh_roi = crop_black_border(anh_goc)
     anh_clahe = apply_clahe(anh_roi)
     anh_resize = cv2.resize(anh_clahe, (SIZE, SIZE), interpolation=cv2.INTER_AREA)
 
-    # Vẽ biểu đồ
-    fig, axes = plt.subplots(1, 4, figsize=(18, 5))
-    titles = ["1. Ảnh gốc", "2. Cắt viền đen (ROI)", "3. Sau CLAHE", f"4. Resize {SIZE}x{SIZE}"]
+    # Hàm lấy kích thước WxH
+    def get_dim(img): return f"{img.shape[1]}x{img.shape[0]}"
+
+    fig, axes = plt.subplots(1, 4, figsize=(20, 5.5))
+    titles = [
+        f"1. Ảnh gốc\n({get_dim(anh_goc)})", 
+        f"2. Cắt viền đen\n({get_dim(anh_roi)})", 
+        f"3. Sau CLAHE\n({get_dim(anh_clahe)})", 
+        f"4. Resize\n({get_dim(anh_resize)})"
+    ]
     images = [anh_goc, anh_roi, anh_clahe, anh_resize]
 
     for ax, img, title in zip(axes, images, titles):
@@ -92,12 +102,13 @@ def illustrate_preprocessing(base_dir, out_dir):
         ax.set_title(title, fontsize=13, fontweight="bold")
         ax.axis("off")
 
-    plt.suptitle(f"Quá trình tiền xử lý ảnh minh họa: {ten_anh_minh_hoa}", fontsize=15, fontweight="bold")
+    plt.suptitle(f"Quá trình tiền xử lý ảnh minh họa: {image_id}", fontsize=16, fontweight="bold")
     plt.tight_layout()
+    plt.subplots_adjust(top=0.82)
     
     out_dir.mkdir(parents=True, exist_ok=True)
     save_path = out_dir / "truoc_sau_tien_xu_ly.png"
-    plt.savefig(save_path, dpi=150, bbox_inches="tight")
+    plt.savefig(save_path, dpi=200, bbox_inches="tight")
     plt.close()
     print(f" Đã lưu ảnh minh họa tại: {save_path}")
 
@@ -106,7 +117,6 @@ lock = threading.Lock()
 failed_images = []
 
 def xu_ly_mot_anh(args):
-    """Hàm xử lý 1 ảnh (dùng cho đa luồng)."""
     img_path, save_path = args
     try:
         img = cv2.imread(str(img_path))
@@ -131,13 +141,11 @@ def xu_ly_mot_anh(args):
         return False
 
 def process_split(split_name, base_dir, out_dir):
-    """Xử lý hàng loạt ảnh cho 1 tập (train/val/test)."""
     csv_path = base_dir / split_name / f"{split_name}.csv"
     if not csv_path.exists():
         print(f" Không tìm thấy file {csv_path}. Bỏ qua.")
         return
 
-    # Tự động dò thư mục ảnh (có hoặc không có thư mục con /images/)
     img_dir_1 = base_dir / split_name / "images"
     img_dir = img_dir_1 if img_dir_1.exists() else base_dir / split_name
     
@@ -146,14 +154,33 @@ def process_split(split_name, base_dir, out_dir):
     out_split_dir.mkdir(parents=True, exist_ok=True)
 
     tasks = []
+    missing_files = 0
+    
     for _, row in df_split.iterrows():
-        img_name = f"{row['image_id']}.jpg"
-        src = img_dir / img_name
-        dst = out_split_dir / img_name
-        if not dst.exists(): # Chỉ xử lý những ảnh chưa có trong thư mục OUT
+        image_id = row['image_id']
+        
+        # 2. TÌM ĐA ĐUÔI FILE NGUỒN
+        src = None
+        for ext in [".jpg", ".png", ".jpeg", ".JPG", ".PNG"]:
+            temp_src = img_dir / f"{image_id}{ext}"
+            if temp_src.exists():
+                src = temp_src
+                break
+                
+        if src is None:
+            missing_files += 1
+            continue
+            
+        dst = out_split_dir / f"{image_id}.jpg" # Đầu ra luôn là .jpg
+        
+        # 3. KIỂM TRA FILE RỖNG (0 KB)
+        if not dst.exists() or dst.stat().st_size == 0:
             tasks.append((src, dst))
     
-    print(f"Đang xử lý {split_name}: {len(tasks)} ảnh...")
+    print(f"Đang xử lý {split_name}: {len(tasks)} ảnh (Bỏ qua {len(df_split) - len(tasks) - missing_files} ảnh đã xử lý).")
+    if missing_files > 0:
+        print(f"  -> CẢNH BÁO: Không tìm thấy file gốc cho {missing_files} ảnh.")
+        
     if tasks:
         with ThreadPoolExecutor(max_workers=multiprocessing.cpu_count()) as executor:
             results = list(tqdm(executor.map(xu_ly_mot_anh, tasks), total=len(tasks)))
@@ -163,7 +190,6 @@ def process_split(split_name, base_dir, out_dir):
 
 # ==================== 3. KIỂM TRA SAU XỬ LÝ ====================
 def verify_images(out_dir):
-    """In thông tin kiểm tra 3 ảnh đầu tiên của mỗi tập."""
     print("\n" + "=" * 60)
     print("KIỂM TRA ẢNH SAU TIỀN XỬ LÝ")
     print("=" * 60)
@@ -172,14 +198,13 @@ def verify_images(out_dir):
         if not folder.exists(): continue
         files = list(folder.glob("*.jpg"))
         print(f"\n=== {split.upper()} ({len(files)} ảnh) ===")
-        for f in files[:3]: # Chỉ in 3 ảnh đầu
-            img = Image.open(f)
-            size_kb = f.stat().st_size / 1024
-            print(f"  {f.name:<25} | Kích thước: {img.size} | Dung lượng: {size_kb:.1f} KB | Mode: {img.mode}")
+        for f in files[:3]:
+            with Image.open(f) as img: # Sử dụng with để giải phóng file
+                size_kb = f.stat().st_size / 1024
+                print(f"  {f.name:<25} | Kích thước: {img.size} | Dung lượng: {size_kb:.1f} KB | Mode: {img.mode}")
 
 # ==================== HÀM MAIN ====================
 if __name__ == "__main__":
-    # Đảm bảo thư mục output tồn tại
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Chạy minh họa
@@ -190,7 +215,7 @@ if __name__ == "__main__":
     for split in ["train", "val", "test"]:
         process_split(split, BASE, OUT_DIR)
 
-    # 3. In báo cáo lỗi (nếu có)
+    # 3. In báo cáo lỗi
     if failed_images:
         err_file = OUT_DIR / "failed_images.txt"
         with open(err_file, "w", encoding="utf-8") as f:
