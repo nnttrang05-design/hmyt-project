@@ -25,11 +25,11 @@
 
 ## Bảng 2. Kết quả
 
-| Model | Params | Accuracy | F1-macro | Sensitivity (Nhãn 4) | Specificity (Nhãn 4) |
+| Mô hình | Params | Accuracy | F1-macro | Sensitivity (Nhãn 4) | Specificity (Nhãn 4) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ResNet18 | 11.2M | 92.90% | 53.71% | 69.23% | 98.92% |
-| DenseNet121 | 8.0M | 93.89% | 58.70% | 69.23% | 99.17% |
-| EfficientNet-B0 | 5.3M | 93.70% | 54.91% | 78.85% | 98.09% |
+| ResNet-18 | 11.2M | 88.88% | 47.44% | 75.00% | 97.89% |
+| DenseNet-121 | 8.0M | **95.43%** | **60.34%** | 67.31% | **99.43%** |
+| EfficientNet-B0 | **5.3M** | 93.70% | 54.91% | **82.69%** | 98.09% |
 
 ## 3. Cấu trúc dự án
 
