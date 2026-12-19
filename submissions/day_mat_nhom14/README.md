@@ -23,13 +23,15 @@
 | 5 | Đánh giá toàn diện | Accuracy, F1-macro, Macro AUC, Sensitivity, Specificity, Confusion Matrix |
 | 6 | Giải thích mô hình | Grad-CAM + sanity check, phân tích FP/FN theo từng mức độ |
 
-## 2. Bảng Kết quả (Test Set)
+## 2. Bảng kết quả đánh giá trên tập Test (BRSET)
 
-| Mô hình | Params | Accuracy | F1-macro | Macro AUC | Sensitivity (Nhãn 4) | Specificity (Nhãn 4) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| ResNet-18 | 11.2M | 88.88% | 47.44% | 0.933 | 75.00% | 97.89% |
-| DenseNet-121 | 8.0M | **95.43%** | **60.34%** | **0.961** | 67.31% | **99.43%** |
-| EfficientNet-B0 | **5.3M** | 93.70% | 54.91% | 0.944 | **82.69%** | 98.09% |
+| Mô hình | Params | Accuracy | F1-macro | 95% CI (Macro F1) | Macro AUC | Sensitivity (Nhãn 4) | Specificity (Nhãn 4) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ResNet-18 (Baseline) | 11.2M | 88.88% | 47.44% | 41.35% – 54.11% | 0.933 | 75.00% | 97.89% |
+| DenseNet-121 | 8.0M | **95.43%** | **60.34%** | **51.71% – 68.23%** | **0.961** | 67.31% | **99.43%** |
+| EfficientNet-B0 | **5.3M** | 93.70% | 54.91% | 47.94% – 62.06% | 0.944 | **82.69%** | 98.09% |
+
+*Ghi chú:* Khoảng tin cậy 95% (95% CI) của Macro F1 được ước lượng bằng phương pháp Bootstrap (1.000 lần lặp, seed = 42). Khoảng CI khá rộng do tập Test có số mẫu rất nhỏ ở Nhãn 1 (23 ảnh) và Nhãn 3 (6 ảnh).
 
 *(Ghi chú: DenseNet-121 là mô hình tốt nhất tổng thể, trong khi EfficientNet-B0 là mô hình nhẹ nhất nhưng bắt bệnh nặng (Nhãn 4) tốt nhất).*
 
