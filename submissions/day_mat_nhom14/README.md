@@ -20,7 +20,7 @@
 | 2 | Chống rò rỉ dữ liệu | Chia tập **theo bệnh nhân** (patient-level 80/10/10), có test tự động |
 | 3 | Xử lý mất cân bằng lớp | Weighted Cross-Entropy (trọng số `balanced`) |
 | 4 | So sánh kiến trúc | ResNet18 / DenseNet121 / EfficientNet-B0, cùng recipe huấn luyện |
-| 5 | Đánh giá toàn diện | Accuracy, F1-macro, Macro AUC, Sensitivity, Specificity, Confusion Matrix |
+| 5 | Đánh giá toàn diện | Accuracy, F1-macro (kèm 95% CI Bootstrap), Macro AUC, Sensitivity, Specificity, Confusion Matrix |
 | 6 | Giải thích mô hình | Grad-CAM + sanity check, phân tích FP/FN theo từng mức độ |
 
 ## 2. Bảng kết quả đánh giá trên tập Test (BRSET)
