@@ -50,7 +50,7 @@ day_mat_nhom14/
 │   ├── train_baseline.py    # Script huấn luyện mô hình Baseline (ResNet18)
 │   ├── train_densenet.py    # Script huấn luyện mô hình DenseNet121
 │   ├── train_efficientnet.py# Script huấn luyện mô hình EfficientNet-B0
-│   ├── evaluate.py          # Script đánh giá mô hình (Report, Confusion Matrix, ROC/AUC, FP/FN)
+│   ├── evaluate.py          # Script đánh giá mô hình (Report, Confusion Matrix, ROC/AUC, FP/FN, 95% CI Bootstrap)
 │   └── xai_gradcam.py       # Script tạo Grad-CAM để giải thích mô hình
 ├── .gitignore               # Bỏ qua các file rác, ảnh processed và model weights
 ├── README.md                # Tệp giới thiệu tổng quan dự án
@@ -87,7 +87,7 @@ BRSET raw (.jpg, ảnh gốc + CSV nhãn)
 |src/train_baseline.py|	Train mô hình ResNet-18 (Baseline)|
 |src/train_densenet.py|	Train mô hình DenseNet-121|
 |src/train_efficientnet.py|Train mô hình EfficientNet-B0|
-|src/evaluate.py|	Đánh giá mô hình trên tập Test (Báo cáo, ROC/AUC, FP/FN)|
+|src/evaluate.py|	Đánh giá mô hình trên tập Test (Báo cáo, ROC/AUC, FP/FN, 95% CI Bootstrap)|
 |src/xai_gradcam.py|	Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý|
 ```
 # Ví dụ chạy tiền xử lý
