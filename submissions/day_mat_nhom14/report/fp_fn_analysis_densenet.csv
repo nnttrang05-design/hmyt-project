@@ -1,0 +1,6 @@
+Muc do benh,True Positive,False Positive (FP),False Negative (FN),True Negative,Specificity
+0 Khong co,1470,26,18,105,0.8015
+1 Nhe,12,16,11,1580,0.9900
+2 Trung binh,26,16,24,1553,0.9898
+3 Nang,2,7,4,1606,0.9957
+4 Tang sinh,35,9,17,1558,0.9943
