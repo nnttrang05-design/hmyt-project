@@ -39,10 +39,11 @@ def run_eda():
     p_tr = set(df_train.patient_id.astype(str))
     p_va = set(df_val.patient_id.astype(str))
     p_te = set(df_test.patient_id.astype(str))
-    
-    print(f"\nTrùng Train ↔ Val  : {len(p_tr & p_va)}  {'OK' if len(p_tr & p_va) == 0 else 'LEAK!'}")
-    print(f"Trùng Train ↔ Test : {len(p_tr & p_te)}  {'OK' if len(p_tr & p_te) == 0 else 'LEAK!'}")
-    print(f"Trùng Val   ↔ Test : {len(p_va & p_te)}  {'OK' if len(p_va & p_te) == 0 else 'LEAK!'}")
+
+    assert len(p_tr & p_va) == 0, f"LEAK Train-Val: {len(p_tr & p_va)} bệnh nhân trùng"
+    assert len(p_tr & p_te) == 0, f"LEAK Train-Test: {len(p_tr & p_te)} bệnh nhân trùng"
+    assert len(p_va & p_te) == 0, f"LEAK Val-Test: {len(p_va & p_te)} bệnh nhân trùng"
+    print("✅ Không có bệnh nhân trùng giữa 3 tập (assert passed)")
 
     # 4. TÍNH TOÁN SỐ LIỆU PHÂN BỐ
     ten_nhan = {0: "Không có", 1: "Nhẹ", 2: "Trung bình", 3: "Nặng", 4: "Tăng sinh"}
