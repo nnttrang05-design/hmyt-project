@@ -34,7 +34,6 @@
 | 12 | Deep Learning for Comprehensive Analysis of Retinal Fundus Images (2025) | `10.3390/bioengineering12080840` | BRSET | Swin Transformer | DR (2 lớp) AUC 0.98; DR (3 lớp) F1 0.95 | Không | Chưa đánh giá tổng quát hóa ngoài BRSET; hạn chế diễn giải lâm sàng sâu. |
 | 13 | BRSET: A Brazilian Multilabel Ophthalmological Dataset of Retina Fundus Photos (2024) | `10.1371/journal.pdig.0000454` | BRSET | Bài giới thiệu dataset | 16.266 ảnh, 8.524 BN | Không | Dataset chỉ từ São Paulo; chưa đại diện toàn bộ dân số. |
 | 14 | RetinoMamba-AnatomyQuery: Anatomy-Guided Query Learning... (2026) | `10.3390/life16091577` | ODIR-2019, BRSET, RFMiD | Vision Mamba + EfficientNet-B3 | Nội bộ Acc 97.93%; Ngoại bộ RFMiD Acc 96.21% | Có (RFMiD) | Chỉ phân loại nhị phân; chưa phân loại đa bệnh/phân độ DR. |
-| 15 | A clinically interpretable deep learning framework using EfficientNetV2... and GradCAM (2026) | `10.1186/s12886-026-04897-4` | APTOS 2019 | EfficientNet-B1 + Focal Loss + TTA + Grad-CAM | Test Acc 83.61%, AUC 0.9966, Macro F1 0.6027 | Không | Overtuning khi gộp lớp; 1 dataset (APTOS); cần external validation. |
 
 ### A3. Research gaps
 | Mã | Khoảng trống | Bằng chứng (số # trong A2) | Dự án của nhóm giải quyết bằng cách nào |
