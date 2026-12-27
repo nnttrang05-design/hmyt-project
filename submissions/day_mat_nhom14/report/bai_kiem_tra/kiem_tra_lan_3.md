@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | Bài toán (quần thể, X, Y) | KT1 Phần I | Người lớn mắc ĐTĐ cần tầm soát; X = ảnh đáy mắt; Y = DR 0–4 | Giữ X, Y. Quần thể thực tế là ảnh BRSET, chưa chứng minh chỉ gồm người ĐTĐ cần tầm soát | `report/kiem_tra_lan_1.pdf`; KT2 A2 #13 |
 | Metric chính + lý do FP/FN | KT1 Phần I | QWK; FN nguy hiểm hơn FP | **Đã đổi sang Macro F1**: BRSET mất cân bằng cực đoan → Macro F1 công bằng hơn QWK | `slides/`; `src/04_train_baseline.py` |
-| Gap G1 | KT1 II.2 / KT2 A3 | KT1: rò rỉ dữ liệu và độ tin cậy XAI. KT2 G1: CNN nhẹ + XAI, 5 lớp ICDR trên BRSET | Phát biểu G1 khác nhau giữa KT1 và KT2. G1 của KT2 đã làm (3 CNN + Grad-CAM); XAI chưa kiểm chứng định lượng | KT2 A3; `src/07_07_xai_gradcam.py` |
+| Gap G1 | KT1 II.2 / KT2 A3 | KT1: rò rỉ dữ liệu và độ tin cậy XAI. KT2 G1: CNN nhẹ + XAI, 5 lớp ICDR trên BRSET | Phát biểu G1 khác nhau giữa KT1 và KT2. G1 của KT2 đã làm (3 CNN + Grad-CAM); XAI chưa kiểm chứng định lượng | KT2 A3; `src/07_xai_gradcam.p` |
 | Baseline | KT1 II.2 | ResNet-18 hoặc ResNet-50 | Đạt: ResNet-18 | `src/04_train_baseline.py` |
 | Cách chia tập / leakage | KT1 Phần IV | Chia theo bệnh nhân; augmentation, trọng số lớp chỉ dựa trên Train | Dùng split có sẵn từ Kaggle; **không có code chia**; đã có `assert` kiểm tra không trùng `patient_id` trong `src/01_eda.py` | `src/01_eda.py`; commit `d8eab31` |
 | Giảm nguy cơ PROBAST+AI | KT2 C3 | Ghi hạn chế external validation; giữ tiền xử lý; phân tích FN; theo dõi phân tích | Đã ghi hạn chế và phân tích FN. KT2 ghi đã "Masking" nhưng **code không có circular masking** | `src/03_preprocess.py` |
@@ -22,7 +22,7 @@
 | 3 | Kích thước 224×224 → 384×384 | KT1 IV | Giữ chi tiết vi tổn thương tốt hơn cho ảnh võng mạc | `src/03_preprocess.py` |
 | 4 | Class weight "căn bậc 2" → `balanced` (không lấy căn) | KT1 I | `compute_class_weight("balanced")` là mặc định sklearn, ổn định hơn | `src/04_train_baseline.py` |
 | 5 | Toàn bộ số liệu kết quả đã đổi (bảng A3) | KT2 B1 | Đổi pipeline, cách chia, tiêu chí chọn checkpoint (Val Macro F1) | `report/classification_report_*.csv` |
-| 6 | Đính chính: KT2 C2 ghi Grad-CAM giải thích nhãn **thực tế**; code giải thích nhãn **dự đoán** | KT2 C2, A4 | Mô tả sai | `src/07_07_xai_gradcam.py` |
+| 6 | Đính chính: KT2 C2 ghi Grad-CAM giải thích nhãn **thực tế**; code giải thích nhãn **dự đoán** | KT2 C2, A4 | Mô tả sai | `src/07_xai_gradcam.p` |
 | 7 | Đính chính: không có circular masking | KT2 C2, C3 | Mới là hướng phát triển | `src/03_preprocess.py` |
 | 8 | Đính chính: báo cáo ghi early stopping theo validation loss; code theo Val Macro F1 | Báo cáo, Phương pháp | Mô tả sai | `src/05_train_densenet.py`; đã sửa báo cáo tại commit `abc1234` `[NHÓM ĐIỀN SHA]` |
 | 9 | Đính chính: VG-RETFound 96,39% là Accuracy, không phải F1-Macro (F1 = 95,84%) | Báo cáo, Giới thiệu | Ghi nhầm chỉ số | `review paper/Review paper.xlsx` #11 |
@@ -39,7 +39,7 @@ flowchart LR
   K --> P["03_preprocess.py: crop, CLAHE, 384x384"]
   P --> T["train_*.py: Train fit, Val chọn checkpoint"]
   T --> V["02_evaluate.py: Test, CSV và hình, 95% CI"]
-  T --> X["07_07_xai_gradcam.py: Grad-CAM"]
+  T --> X["07_xai_gradcam.p: Grad-CAM"]
   V --> R["Báo cáo và slide"]
   X --> R
 ```
@@ -50,7 +50,7 @@ flowchart LR
 | Tiền xử lý | `src/03_preprocess.py` | ảnh gốc | `/kaggle/working/processed` (không commit) | gd6 | 20233817 |
 | Huấn luyện ×3 | `src/04_train_baseline.py`, `05_train_densenet.py`, `06_train_efficientnet.py` | Train, Val | `mo_hinh_*_tot_nhat.pth` (không commit, chưa có checksum) | gd6 | 20233777 |
 | Đánh giá | `src/02_evaluate.py` | Test, `.pth` | `classification_report_*.csv`, `auc_scores_*.csv`, `fp_fn_analysis_*.csv`, `ci_bootstrap_*.txt` | gd6 | 20233777 |
-| XAI | `src/07_07_xai_gradcam.py` | Test, `.pth` | `gradcam_*.png` | gd6 | 20233817 |
+| XAI | `src/07_xai_gradcam.p` | Test, `.pth` | `gradcam_*.png` | gd6 | 20233817 |
 
 ### A2. Điểm kiểm soát
 
@@ -71,7 +71,7 @@ flowchart LR
 - **Lệnh tái lập** (chạy trên Kaggle, sau khi gắn dataset):
 
   ```bash
-  python src/01_eda.py && python src/03_preprocess.py && python src/04_train_baseline.py && python src/05_train_densenet.py && python src/06_train_efficientnet.py && python src/02_evaluate.py && python src/07_07_xai_gradcam.py
+  python src/01_eda.py && python src/03_preprocess.py && python src/04_train_baseline.py && python src/05_train_densenet.py && python src/06_train_efficientnet.py && python src/02_evaluate.py && python src/07_xai_gradcam.p
   ```
 
   Chưa được kiểm chứng từ clone sạch; `03_preprocess.py` dùng đường dẫn cố định.
@@ -197,7 +197,7 @@ flowchart LR
 | Software, Investigation | 20233777 | Huấn luyện 3 mô hình | `src/train_*.py` | KT1 không phân vai: **[XÁC NHẬN]** |
 | Validation, Formal analysis | 20233777 | Đánh giá, CI | `src/02_evaluate.py` | |
 | Data curation, Software | 20233817 | Tiền xử lý | `src/03_preprocess.py` | |
-| Visualization | 20233817 | Grad-CAM | `src/07_07_xai_gradcam.py` | |
+| Visualization | 20233817 | Grad-CAM | `src/07_xai_gradcam.p` | |
 | Writing | Cả 2 | Báo cáo, slide | `report/`, `slides/` | |
 
 ### C4. Rủi ro và nhật ký quyết định
