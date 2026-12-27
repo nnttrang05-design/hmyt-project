@@ -17,7 +17,7 @@
 | # | Mục tiêu | Cách thực hiện |
 |---|----------|----------------|
 | 1 | Tiền xử lý ảnh y khoa đúng chuẩn | Cắt viền đen (ROI) + CLAHE trên không gian LAB + Resize 384×384 |
-| 2 | Chống rò rỉ dữ liệu | Chia tập **theo bệnh nhân** (patient-level 80/10/10), có test tự động |
+| 2 | Chống rò rỉ dữ liệu | Chia tập **theo bệnh nhân** (patient-level); có `assert` kiểm tra không trùng `patient_id` giữa Train/Val/Test trong `src/eda.py` |
 | 3 | Xử lý mất cân bằng lớp | Weighted Cross-Entropy (trọng số `balanced`) |
 | 4 | So sánh kiến trúc | ResNet18 / DenseNet121 / EfficientNet-B0, cùng recipe huấn luyện |
 | 5 | Đánh giá toàn diện | Accuracy, F1-macro (kèm 95% CI Bootstrap), Macro AUC, Sensitivity, Specificity, Confusion Matrix |
