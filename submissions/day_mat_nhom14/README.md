@@ -43,7 +43,7 @@ day_mat_nhom14/
 │   └── link_tai_du_lieu.txt # Link tải Kaggle và mã Checksum SHA-256 của tập dữ liệu
 ├── report/                  # Thư mục chứa báo cáo (PDF, DOCX...)
 ├── review paper/            # Bài báo review (bài báo khoa học tham khảo)
-├── slide/                   # Slide thuyết trình (PPTX, PDF...)
+├── slides/                   # Slide thuyết trình (PPTX, PDF...)
 ├── src/                     # Toàn bộ mã nguồn chính của dự án
 │   ├── eda.py               # Script Phân tích Khám phá Dữ liệu (EDA)
 │   ├── preprocess.py        # Script Tiền xử lý ảnh (Crop ROI, CLAHE, Resize)
