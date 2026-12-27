@@ -44,7 +44,7 @@ Ghi chú: trạng thái theo nhánh `gd5-proposed-model` tại `a696a9e` (2026-1
 
 ## 3. Phần nhóm tự thực hiện
 
-- Tải bộ dữ liệu BRSET 1.0.1; ghi link, checksum (`data/link_tai_du_lieu.txt`).
+- Sử dụng bộ dữ liệu BRSET 1.0.1; ghi link, checksum (`data/link_tai_du_lieu.txt`).
 - Quyết định pipeline: crop bounding box vùng võng mạc → CLAHE kênh L (LAB, clipLimit=2.0, tileGridSize=8×8) → resize 384×384.
 - Chạy các script trong `src/` trên Kaggle (cấu trúc code có AI gợi ý, xem §1).
 - Chạy 3 mô hình, đọc kết quả, phân tích FP/FN, Grad-CAM, tự viết nhận xét.
