@@ -56,10 +56,10 @@ flowchart LR
 
 | Bước phụ thuộc dữ liệu | Fit trên tập nào | file:dòng |
 |---|---|---|
-| Class weights | Train | `src/04_train_baseline.py`, `05_train_densenet.py`, `06_train_efficientnet.py` |
-| Augmentation | Chỉ áp dụng Train | `src/05_train_densenet.py` |
-| Chọn checkpoint, early stopping | Val (Macro F1) | `src/04_train_baseline.py` |
-| CLAHE, crop, chuẩn hóa ImageNet | Tham số cố định, không fit | `src/03_preprocess.py` |
+| Class weights | Train | `src/04_train_baseline.py:104-107`, `05_train_densenet.py:104-107`, `06_train_efficientnet.py:103-106` |
+| Augmentation | Chỉ áp dụng Train | `src/04_train_baseline.py:77-83`, `src/05_train_densenet.py:79-84`, `src/06_train_efficientnet.py:78-83` |
+| Chọn checkpoint, early stopping | Val (Macro F1) | `src/04_train_baseline.py:189-212`, `src/05_train_densenet.py:191-214`, `src/06_train_efficientnet.py:190-213` |
+| CLAHE, crop, chuẩn hóa ImageNet | Tham số cố định, không fit | `src/03_preprocess.py:27, 34-51, 126-132` |
 
 - **assert không trùng ID (file:dòng):** `src/01_eda.py` (commit `d8eab31`); đã chạy và xác nhận không có bệnh nhân trùng.
 - **T0 và các biến có tại T0:** T0 = lúc chụp ảnh; mô hình chỉ dùng điểm ảnh của một ảnh. `DR_ICDR` là nhãn, không làm đầu vào.
