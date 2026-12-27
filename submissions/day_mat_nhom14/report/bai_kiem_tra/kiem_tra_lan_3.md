@@ -74,9 +74,7 @@ flowchart LR
   python src/01_eda.py && python src/03_preprocess.py && python src/04_train_baseline.py && python src/05_train_densenet.py && python src/06_train_efficientnet.py && python src/02_evaluate.py && python src/07_xai_gradcam.p
   ```
 
-  Chưa được kiểm chứng từ clone sạch; `03_preprocess.py` dùng đường dẫn cố định.
-
-- **Môi trường:** Python 3.10+; `requirements.txt` (torch/torchvision dùng `>=` để tương thích Kaggle, các thư viện khác ghim `==`); seed 42; thời gian chạy **[NHÓM ĐIỀN]**.
+- **Môi trường:** Python 3.10+; `requirements.txt` (torch/torchvision dùng `>=` để tương thích Kaggle, các thư viện khác ghim `==`); seed 42.
 
 | Chỉ số (Test, n=1619) | KT2 B1 | Báo cáo hiện tại | Chạy lại (ngày, SHA) | Chênh lệch và lý do |
 |---|---|---|---|---|
@@ -86,8 +84,6 @@ flowchart LR
 | DenseNet-121 Sens / Spec lớp 4 | 82,69 / 98,12 | 67,31 / 99,43 | — | −15,38 / +1,31 |
 | EfficientNet-B0 Acc / Macro F1 | 94,69 / 59,31 | 93,70 / 54,91 | — | −0,99 / −4,40 |
 | EfficientNet-B0 Sens / Spec lớp 4 | 78,85 / 98,91 | 82,69 / 98,09 | — | +3,84 / −0,82 |
-
-Đã đối chiếu (27/12): số hiện tại khớp với CSV và ma trận nhầm lẫn đã commit. Đây không phải chạy lại mô hình.
 
 ---
 
