@@ -38,7 +38,7 @@ Tuyệt đối không đưa dữ liệu bệnh nhân BRSET thô vào công cụ 
 | 7 | BRSET bị mô tả là dữ liệu công khai tự do | PhysioNet: Credentialed Access; DUA cấm chia sẻ dữ liệu | **Đã phát hiện; đang xử lý** | Báo giảng viên |
 | 8 | Slide vượt 10 MB | Bản cũ 10,9 MB; bản hiện tại 1,03 MB | **Đã khắc phục** (`e3b7309`); `validate_submission.py`  | Không |
 | 9 | Từng tồn tại thư mục `slide/` bên cạnh `slides/` | `git ls-files` hiện chỉ còn `slides/` | **Đã khắc phục** (`2690301`) | Không |
-| 10 | README ghi “có test tự động”; thực tế là `assert` chỉ chạy khi chạy `eda.py` | `README.md` mục 1 | **Chưa sửa** | Đổi thành “có `assert` kiểm tra không trùng `patient_id` trong `src/eda.py`” |
+| 10 | README ghi “có test tự động”; thực tế là `assert` chỉ chạy khi chạy `eda.py` | `README.md` mục 1 | **Đã khắc phục** | Đổi thành “có `assert` kiểm tra không trùng `patient_id` trong `src/eda.py`” |
 
 Ghi chú: trạng thái theo nhánh `gd5-proposed-model` tại `a696a9e` (2026-12-27). “Nháp KT3” là file chưa commit.
 
