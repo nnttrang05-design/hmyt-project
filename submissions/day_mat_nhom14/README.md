@@ -17,7 +17,7 @@
 | # | Mục tiêu | Cách thực hiện |
 |---|----------|----------------|
 | 1 | Tiền xử lý ảnh y khoa đúng chuẩn | Cắt viền đen (ROI) + CLAHE trên không gian LAB + Resize 384×384 |
-| 2 | Chống rò rỉ dữ liệu | Chia tập **theo bệnh nhân** (patient-level); có `assert` kiểm tra không trùng `patient_id` giữa Train/Val/Test trong `src/eda.py` |
+| 2 | Chống rò rỉ dữ liệu | Chia tập **theo bệnh nhân** (patient-level); có `assert` kiểm tra không trùng `patient_id` giữa Train/Val/Test trong `src/01_eda.py` |
 | 3 | Xử lý mất cân bằng lớp | Weighted Cross-Entropy (trọng số `balanced`) |
 | 4 | So sánh kiến trúc | ResNet18 / DenseNet121 / EfficientNet-B0, cùng recipe huấn luyện |
 | 5 | Đánh giá toàn diện | Accuracy, F1-macro (kèm 95% CI Bootstrap), Macro AUC, Sensitivity, Specificity, Confusion Matrix |
@@ -45,6 +45,7 @@ day_mat_nhom14/
 │   └── ai_disclosure_log.md                  # Nhật ký công bố sử dụng AI
 ├── report/                                   # Báo cáo, hình minh họa và kết quả đánh giá
 │   ├── bai_kiem_tra/                         # Bài kiểm tra theo từng lần
+│   │   ├── Readme.md                         # Lịch sử nộp bài kiểm tra
 │   │   ├── kiem_tra_lan_1.pdf
 │   │   ├── kiem_tra_lan_2.md
 │   │   └── kiem_tra_lan_3.md
@@ -102,20 +103,21 @@ BRSET raw (.jpg, ảnh gốc + CSV nhãn)
 ## 5. Cách chạy
 | File script | Nội dung |
 | :--- | :--- |
-|src/01_eda.py|	Phân tích khám phá dữ liệu (EDA): Phân bố nhãn, kiểm tra 2 mắt/bệnh nhân, chia tập|
-|src/03_preprocess.py|	Xử lý hàng loạt ảnh (Crop ROI, CLAHE, Resize 384x384) và lưu ra thư mục kết quả|
-|src/04_train_baseline.py|	Train mô hình ResNet-18 (Baseline)|
-|src/05_train_densenet.py|	Train mô hình DenseNet-121|
-|src/06_train_efficientnet.py|Train mô hình EfficientNet-B0|
-|src/02_evaluate.py|	Đánh giá mô hình trên tập Test (Báo cáo, ROC/AUC, FP/FN, 95% CI Bootstrap)|
-|src/07_xai_gradcam.py|	Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý|
-```
+| `src/01_eda.py` | Phân tích khám phá dữ liệu (EDA): phân bố nhãn, kiểm tra rò rỉ bệnh nhân, chia tập |
+| `src/03_preprocess.py` | Xử lý hàng loạt ảnh (Crop ROI, CLAHE, Resize 384x384) và lưu ra thư mục kết quả |
+| `src/04_train_baseline.py` | Train mô hình ResNet-18 (Baseline) |
+| `src/05_train_densenet.py` | Train mô hình DenseNet-121 |
+| `src/06_train_efficientnet.py` | Train mô hình EfficientNet-B0 |
+| `src/02_evaluate.py` | Đánh giá mô hình trên tập Test (báo cáo, ROC/AUC, FP/FN, 95% CI Bootstrap) |
+| `src/07_xai_gradcam.py` | Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý |
+
+```bash
 # Ví dụ chạy tiền xử lý
 python src/03_preprocess.py --input_dir /kaggle/input/.../dataset_split --output_dir /kaggle/working/processed
 ```
 ## 6. Lưu ý
-Không commit ảnh bệnh nhân, file CSV split hay trọng số .pth - .gitignore đã chặn.
-Kết quả chỉ mang tính nghiên cứu, không dùng để chẩn đoán.
+- Không commit ảnh bệnh nhân, file CSV split hay trọng số `.pth` (dữ liệu lớn và nhạy cảm).
+- Kết quả chỉ mang tính nghiên cứu/học thuật, không dùng để chẩn đoán lâm sàng.
 
 ## 7. Trích dẫn
 Dữ liệu được sử dụng trong project: Nakayama et al. (2024). BRSET: A Brazilian Multilabel Ophthalmological Dataset of Retina Fundus Photos. [Link Kaggle](https://www.kaggle.com/datasets/tanzinabdul/fundus-patientwise-split)
