@@ -62,6 +62,7 @@ day_mat_nhom14/
 │   ├── classification_report_*.csv           # Báo cáo phân loại
 │   ├── auc_scores_*.csv                      # Điểm AUC
 │   └── fp_fn_analysis_*.csv                  # Phân tích FP/FN
+│   └── N14_Poster                            # Poster 
 ├── review paper/
 │   └── Review paper.xlsx                     # Tổng hợp bài báo tham khảo
 ├── slides/
