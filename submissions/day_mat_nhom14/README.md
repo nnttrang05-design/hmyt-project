@@ -102,16 +102,16 @@ BRSET raw (.jpg, ảnh gốc + CSV nhãn)
 ## 5. Cách chạy
 | File script | Nội dung |
 | :--- | :--- |
-|src/eda.py|	Phân tích khám phá dữ liệu (EDA): Phân bố nhãn, kiểm tra 2 mắt/bệnh nhân, chia tập|
-|src/preprocess.py|	Xử lý hàng loạt ảnh (Crop ROI, CLAHE, Resize 384x384) và lưu ra thư mục kết quả|
-|src/train_baseline.py|	Train mô hình ResNet-18 (Baseline)|
-|src/train_densenet.py|	Train mô hình DenseNet-121|
-|src/train_efficientnet.py|Train mô hình EfficientNet-B0|
-|src/evaluate.py|	Đánh giá mô hình trên tập Test (Báo cáo, ROC/AUC, FP/FN, 95% CI Bootstrap)|
-|src/xai_gradcam.py|	Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý|
+|src/01_eda.py|	Phân tích khám phá dữ liệu (EDA): Phân bố nhãn, kiểm tra 2 mắt/bệnh nhân, chia tập|
+|src/03_preprocess.py|	Xử lý hàng loạt ảnh (Crop ROI, CLAHE, Resize 384x384) và lưu ra thư mục kết quả|
+|src/04_train_baseline.py|	Train mô hình ResNet-18 (Baseline)|
+|src/05_train_densenet.py|	Train mô hình DenseNet-121|
+|src/06_train_efficientnet.py|Train mô hình EfficientNet-B0|
+|src/02_evaluate.py|	Đánh giá mô hình trên tập Test (Báo cáo, ROC/AUC, FP/FN, 95% CI Bootstrap)|
+|src/07_xai_gradcam.py|	Tạo Grad-CAM để trực quan hóa vùng mô hình chú ý|
 ```
 # Ví dụ chạy tiền xử lý
-python src/preprocess.py --input_dir /kaggle/input/.../dataset_split --output_dir /kaggle/working/processed
+python src/03_preprocess.py --input_dir /kaggle/input/.../dataset_split --output_dir /kaggle/working/processed
 ```
 ## 6. Lưu ý
 Không commit ảnh bệnh nhân, file CSV split hay trọng số .pth - .gitignore đã chặn.
