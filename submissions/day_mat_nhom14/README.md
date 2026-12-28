@@ -39,23 +39,43 @@
 
 ```text
 day_mat_nhom14/
-├── data/                    # Thư mục chứa metadata của dữ liệu
-│   └── link_tai_du_lieu.txt # Link tải Kaggle và mã Checksum SHA-256 của tập dữ liệu
-├── report/                  # Thư mục chứa báo cáo (PDF, DOCX...)
-├── review paper/            # Bài báo review (bài báo khoa học tham khảo)
-├── slides/                   # Slide thuyết trình (PPTX, PDF...)
-├── src/                     # Toàn bộ mã nguồn chính của dự án
-│   ├── eda.py               # Script Phân tích Khám phá Dữ liệu (EDA)
-│   ├── preprocess.py        # Script Tiền xử lý ảnh (Crop ROI, CLAHE, Resize)
-│   ├── train_baseline.py    # Script huấn luyện mô hình Baseline (ResNet18)
-│   ├── train_densenet.py    # Script huấn luyện mô hình DenseNet121
-│   ├── train_efficientnet.py# Script huấn luyện mô hình EfficientNet-B0
-│   ├── evaluate.py          # Script đánh giá mô hình (Report, Confusion Matrix, ROC/AUC, FP/FN, 95% CI Bootstrap)
-│   └── xai_gradcam.py       # Script tạo Grad-CAM để giải thích mô hình
-├── .gitignore               # Bỏ qua các file rác, ảnh processed và model weights
-├── README.md                # Tệp giới thiệu tổng quan dự án
-├── requirements.txt         # Ghim phiên bản các thư viện (numpy, torch, opencv...)
-└── submission.json          # Tệp metadata nộp bài (chứa thông tin nhóm, mô tả)
+├── data/
+│   └── link_tai_du_lieu.txt                  # Link tải Kaggle và mã checksum SHA-256
+├── docs/
+│   └── ai_disclosure_log.md                  # Nhật ký công bố sử dụng AI
+├── report/                                   # Báo cáo, hình minh họa và kết quả đánh giá
+│   ├── bai_kiem_tra/                         # Bài kiểm tra theo từng lần
+│   │   ├── kiem_tra_lan_1.pdf
+│   │   ├── kiem_tra_lan_2.md
+│   │   └── kiem_tra_lan_3.md
+│   ├── Report_N14_20233817_20233777.pdf      # Báo cáo chính
+│   ├── PHỤ LỤC — FAIR, TRIPOD+AI VÀ PROBAST+AI ÁP DỤNG CHO ĐỀ TÀI PHÂN LOẠI MỨC ĐỘ BỆNH VÕNG MẠC ĐÁI THÁO ĐƯỜNG (DR) TỪ ẢNH ĐÁY MẮT (2).pdf
+│   ├── phan_bo_nhan.png                      # Biểu đồ phân bố nhãn (EDA)
+│   ├── anh_mau_theo_muc_do.png               # Ảnh mẫu theo mức độ bệnh
+│   ├── bieu_do_clahe.png                     # Minh họa hiệu quả CLAHE
+│   ├── truoc_sau_tien_xu_ly.png              # Minh họa trước/sau tiền xử lý
+│   ├── confusion_matrix_*.png                # Ma trận nhầm lẫn (ResNet18/DenseNet/EfficientNet)
+│   ├── roc_curve_*.png                       # Đường cong ROC/AUC
+│   ├── fp_fn_chart_*.png                     # Biểu đồ FP/FN
+│   ├── gradcam_*.png                         # Trực quan Grad-CAM
+│   ├── classification_report_*.csv           # Báo cáo phân loại
+│   ├── auc_scores_*.csv                      # Điểm AUC
+│   └── fp_fn_analysis_*.csv                  # Phân tích FP/FN
+├── review paper/
+│   └── Review paper.xlsx                     # Tổng hợp bài báo tham khảo
+├── slides/
+│   └── N14_20233817_20233777.pdf             # Slide thuyết trình
+├── src/                                      # Mã nguồn chính
+│   ├── 01_eda.py                             # Phân tích khám phá dữ liệu (EDA)
+│   ├── 02_evaluate.py                        # Đánh giá mô hình (report, CM, ROC/AUC, FP/FN, 95% CI)
+│   ├── 03_preprocess.py                      # Tiền xử lý ảnh (Crop ROI, CLAHE, Resize)
+│   ├── 04_train_baseline.py                  # Huấn luyện ResNet-18 (baseline)
+│   ├── 05_train_densenet.py                  # Huấn luyện DenseNet-121
+│   ├── 06_train_efficientnet.py              # Huấn luyện EfficientNet-B0
+│   └── 07_xai_gradcam.py                     # Tạo Grad-CAM giải thích mô hình
+├── README.md                                 # Tài liệu tổng quan dự án
+├── requirements.txt                          # Danh sách thư viện
+└── submission.json                           # Metadata nộp bài
 ```
 ## 4. Pipeline
 ```text
